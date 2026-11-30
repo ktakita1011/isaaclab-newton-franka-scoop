@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>砂すくい実行手順書</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f6f2; --panel:#ffffff; --ink:#1d1f23; --muted:#5f6670; --line:#d9d6cd;
+  --accent:#2f6fdb; --accent-soft:#e3ecfb; --ok:#1f8a5b; --ok-soft:#e1f3ea;
+  --warn:#b8650a; --warn-soft:#fbeedd; --bad:#c23b3b; --bad-soft:#f9e3e3;
+  --sand:#d9b26a; --sand-dark:#b88a3e; --robot:#e8e8ea; --robot-edge:#8a8f98;
+  --term-bg:#16181d; --term-ink:#d7dae0; --term-dim:#8b93a1; --term-green:#7fd18b; --term-yellow:#e5c07b; --term-blue:#7aa2f7;
+  --viewer-bg:#2a2e36; --viewer-grid:#3c424d;
+  --code-bg:#f0eee8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15171b; --panel:#1d2026; --ink:#e7e8ea; --muted:#9aa1ab; --line:#30343c;
+    --accent:#6b9cf0; --accent-soft:#1d2a40; --ok:#4cc38a; --ok-soft:#173226;
+    --warn:#e3a14f; --warn-soft:#3a2a15; --bad:#ef7676; --bad-soft:#3d1d1d;
+    --sand:#c9a45f; --sand-dark:#a37a35; --robot:#c9ccd2; --robot-edge:#6d727b;
+    --code-bg:#24272e;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15171b; --panel:#1d2026; --ink:#e7e8ea; --muted:#9aa1ab; --line:#30343c;
+  --accent:#6b9cf0; --accent-soft:#1d2a40; --ok:#4cc38a; --ok-soft:#173226;
+  --warn:#e3a14f; --warn-soft:#3a2a15; --bad:#ef7676; --bad-soft:#3d1d1d;
+  --sand:#c9a45f; --sand-dark:#a37a35; --robot:#c9ccd2; --robot-edge:#6d727b;
+  --code-bg:#24272e;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,sans-serif;line-height:1.75;font-size:16px}
+a{color:var(--accent)}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:40px;max-width:1180px;margin:0 auto;padding:32px 24px 80px}
+nav.toc{position:sticky;top:24px;align-self:start;font-size:14px;max-height:calc(100vh - 48px);overflow:auto}
+nav.toc .title{font-weight:700;margin-bottom:8px}
+nav.toc ol{list-style:none;padding:0;margin:0}
+nav.toc li a{display:block;padding:5px 10px;border-left:2px solid var(--line);color:var(--muted);text-decoration:none}
+nav.toc li a:hover{color:var(--ink);border-color:var(--accent)}
+nav.toc .progress{margin-top:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+nav.toc .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px}
+nav.toc .bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .2s}
+main{min-width:0}
+header.hero{margin-bottom:28px}
+header.hero h1{font-size:30px;line-height:1.35;margin:0 0 8px}
+header.hero p{color:var(--muted);margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;font-size:13px}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;vertical-align:middle;white-space:nowrap}
+.b-doc{background:var(--ok-soft);color:var(--ok)}
+.b-check{background:var(--warn-soft);color:var(--warn)}
+.b-time{background:var(--accent-soft);color:var(--accent)}
+section.step{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 28px;margin:0 0 26px}
+section.step > h2{display:flex;align-items:center;gap:12px;margin:0 0 6px;font-size:22px;line-height:1.4}
+.num{flex:none;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;font-size:17px}
+.step-meta{color:var(--muted);font-size:14px;margin-bottom:14px}
+h3{font-size:17px;margin:24px 0 8px}
+.sub{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;margin:18px 0}
+.sub .dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--accent);color:var(--accent);font-size:12px;font-weight:700;display:grid;place-items:center;margin-top:3px}
+.sub > div > p:first-child{margin-top:0}
+.code{position:relative;margin:10px 0}
+.code pre{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:34px 14px 12px;overflow-x:auto;font-size:13.5px;line-height:1.6;margin:0}
+.code button{position:absolute;top:6px;right:6px;font:12px "Noto Sans JP",sans-serif;padding:3px 10px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.code button:hover{color:var(--ink)}
+p code, li code, td code{background:var(--code-bg);padding:1px 5px;border-radius:4px;font-size:.9em}
+figure{margin:18px 0;padding:0}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:var(--muted);margin-top:8px}
+.mock-note{font-size:12px;color:var(--warn)}
+.callout{border-radius:10px;padding:12px 16px;margin:14px 0;font-size:15px}
+.callout strong{display:block;margin-bottom:2px}
+.c-ok{background:var(--ok-soft);border-left:4px solid var(--ok)}
+.c-warn{background:var(--warn-soft);border-left:4px solid var(--warn)}
+.c-bad{background:var(--bad-soft);border-left:4px solid var(--bad)}
+.c-info{background:var(--accent-soft);border-left:4px solid var(--accent)}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--code-bg)}
+.tablewrap{overflow-x:auto}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px dashed var(--line);border-radius:8px;margin:12px 0;font-size:15px}
+.check input{width:18px;height:18px;margin-top:4px;accent-color:var(--ok);flex:none}
+.shot{border:2px dashed var(--line);border-radius:10px;padding:16px;text-align:center;color:var(--muted);font-size:13px;margin:12px 0}
+/* terminal mock */
+.term{border-radius:10px;overflow:hidden;border:1px solid #0006;margin:12px 0;box-shadow:0 2px 10px #0002}
+.term .bar{background:#2b2f37;padding:7px 12px;display:flex;gap:6px;align-items:center;font-size:12px;color:#a9b0bb}
+.term .bar i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.term .bar span{margin-left:8px}
+.term pre{margin:0;background:var(--term-bg);color:var(--term-ink);padding:12px 14px;font-size:12.5px;line-height:1.55;overflow-x:auto}
+.t-dim{color:var(--term-dim)} .t-g{color:var(--term-green)} .t-y{color:var(--term-yellow)} .t-b{color:var(--term-blue)}
+.t-hl{background:#e5c07b33;outline:1px solid var(--term-yellow);border-radius:2px}
+/* svg classes */
+.s-ink{stroke:var(--ink);fill:none}
+.s-muted{stroke:var(--muted);fill:none}
+.f-panel{fill:var(--panel)} .f-bg{fill:var(--bg)} .f-code{fill:var(--code-bg)}
+.f-accent{fill:var(--accent)} .f-accent-soft{fill:var(--accent-soft)} .s-accent{stroke:var(--accent)}
+.f-ok-soft{fill:var(--ok-soft)} .s-ok{stroke:var(--ok)} .f-ok{fill:var(--ok)}
+.f-warn-soft{fill:var(--warn-soft)} .s-warn{stroke:var(--warn)} .f-warn{fill:var(--warn)}
+.f-bad-soft{fill:var(--bad-soft)} .s-bad{stroke:var(--bad)} .f-bad{fill:var(--bad)}
+.f-sand{fill:var(--sand)} .s-sand{stroke:var(--sand-dark)}
+.f-robot{fill:var(--robot)} .s-robot{stroke:var(--robot-edge)}
+.t{fill:var(--ink);font-family:"Noto Sans JP",sans-serif;font-size:13px}
+.t-s{font-size:11px} .t-m{fill:var(--muted)} .t-bold{font-weight:700}
+.t-c{text-anchor:middle} .t-w{fill:#fff}
+.mono{font-family:"JetBrains Mono",monospace}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+footer{color:var(--muted);font-size:13px;margin-top:30px}
+.theme-btn{float:right;font:13px "Noto Sans JP",sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:8px;padding:4px 10px;cursor:pointer}
+@media (max-width: 900px){
+  .layout{grid-template-columns:1fr;padding:20px 16px 60px;gap:16px}
+  nav.toc{position:static;max-height:none}
+  section.step{padding:20px 16px}
+  .grid2{grid-template-columns:1fr}
+  header.hero h1{font-size:24px}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="目次">
+  <div class="title">目次</div>
+  <ol>
+    <li><a href="#overview">0. 全体像</a></li>
+    <li><a href="#s1">1. マシンの確認</a></li>
+    <li><a href="#s2">2. インストール</a></li>
+    <li><a href="#s3">3. 動作確認（Cartpole）</a></li>
+    <li><a href="#s4">4. 砂の作例を動かす ★関門</a></li>
+    <li><a href="#s5">5. Franka Pour を読む</a></li>
+    <li><a href="#s6">6. すくう動きに改造</a></li>
+    <li><a href="#s7">7. すくえた量を測る</a></li>
+    <li><a href="#s8">8. 録画と材質比較</a></li>
+    <li><a href="#s9">9. 困ったとき</a></li>
+    <li><a href="#s10">10. 逃げ道と記事の素材</a></li>
+  </ol>
+  <div class="progress">
+    <div>チェック済み <b id="pcount">0</b> / <span id="ptotal">0</span></div>
+    <div class="bar"><i id="pbar"></i></div>
+  </div>
+</nav>
+
+<main>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">表示切替</button>
+  <h1>Isaac Lab 3.0 × Newton で<br>Franka に砂をすくわせる 実行手順書</h1>
+  <p>2026-12-01 実施用。作業 4 時間で「Franka が砂をすくって持ち上げる動画」を撮るまでを、上から順にたどれば迷わないように並べています。</p>
+  <div class="legend">
+    <span><span class="badge b-doc">公式記載</span> v3.0.0 の公式ドキュメントにあるコマンド</span>
+    <span><span class="badge b-check">要確認</span> ドキュメントに無く、当日その場で確かめるもの</span>
+    <span><span class="badge b-time">目安時間</span> タイムライン上の位置</span>
+  </div>
+  <p class="mock-note" style="margin-top:10px">※ 画面の図はすべてイメージ図です（実際の見た目とは異なります）。点線の枠は、当日自分のスクリーンショットを撮って記事に使う場所です。</p>
+</header>
+
+<!-- ================= 0 ================= -->
+<section class="step" id="overview">
+  <h2><span class="num">0</span>全体像</h2>
+  <div class="step-meta">まず「何をどの順でやるか」と「中で何が動いているか」を頭に入れる</div>
+
+  <h3>4 時間の流れ</h3>
+  <figure>
+    <svg viewBox="0 0 900 230" role="img" aria-label="4時間のタイムライン">
+      <line x1="30" y1="70" x2="870" y2="70" class="s-muted" stroke-width="2"/>
+      <!-- ticks -->
+      <g class="t t-s t-m t-c">
+        <text x="30" y="50">0:00</text><text x="240" y="50">1:00</text><text x="450" y="50">2:00</text><text x="660" y="50">3:00</text><text x="870" y="50">4:00</text>
+      </g>
+      <!-- blocks: scale 210px/hour -->
+      <rect x="30" y="80" width="157" height="54" rx="8" class="f-accent-soft s-accent"/>
+      <text x="108" y="102" class="t t-c t-bold">1–4 準備〜砂</text><text x="108" y="122" class="t t-s t-c t-m">0:00–0:45</text>
+      <rect x="191" y="80" width="154" height="54" rx="8" class="f-accent-soft s-accent"/>
+      <text x="268" y="102" class="t t-c t-bold">5 Pour を読む</text><text x="268" y="122" class="t t-s t-c t-m">0:45–1:30</text>
+      <rect x="349" y="80" width="311" height="54" rx="8" class="f-ok-soft s-ok"/>
+      <text x="504" y="102" class="t t-c t-bold">6 すくう動きに改造</text><text x="504" y="122" class="t t-s t-c t-m">1:30–3:00（いちばん長い）</text>
+      <rect x="664" y="80" width="101" height="54" rx="8" class="f-accent-soft s-accent"/>
+      <text x="714" y="102" class="t t-c t-bold">7 測る</text><text x="714" y="122" class="t t-s t-c t-m">3:00–3:30</text>
+      <rect x="769" y="80" width="101" height="54" rx="8" class="f-warn-soft s-warn" stroke-dasharray="5 4"/>
+      <text x="819" y="102" class="t t-c t-bold">8 材質比較</text><text x="819" y="122" class="t t-s t-c t-m">余力があれば</text>
+      <!-- gate -->
+      <line x1="187" y1="30" x2="187" y2="190" class="s-bad" stroke-width="2.5" stroke-dasharray="6 4"/>
+      <rect x="110" y="152" width="154" height="56" rx="8" class="f-bad-soft s-bad"/>
+      <text x="187" y="174" class="t t-c t-bold" style="fill:var(--bad)">0:45 の関門</text>
+      <text x="187" y="194" class="t t-s t-c">砂の作例が動いたか？</text>
+      <text x="300" y="185" class="t t-s t-m">動かない → 原因調査に切り替え、「動かすまで」を記事に（ステップ 10）</text>
+    </svg>
+    <figcaption>図0-1　作業 4 時間のタイムライン。0:45 の関門で、その後の進め方を決める。</figcaption>
+  </figure>
+
+  <h3>中で何が動いているか</h3>
+  <p>Franka（腕とカップ）は硬い物体のソルバ <b>MJWarp</b> が、砂は粒を扱うソルバ <b>Implicit MPM</b> が計算します。両者をつなぐのが <code>CouplerProxyCfg</code>（連成の設定）です。腕の形を「代役（proxy）」として MPM 側に見せ、砂から受けた力を腕側に返します。PhysX にはこの仕組みがありません。これが「Newton でしかできない」理由です。</p>
+  <figure>
+    <svg viewBox="0 0 900 300" role="img" aria-label="ソルバの連成の仕組み">
+      <rect x="20" y="20" width="860" height="260" rx="14" class="f-bg s-muted" stroke-dasharray="4 4"/>
+      <text x="40" y="46" class="t t-bold">Isaac Lab の環境（IsaacContrib-Franka-Pour を改造したもの）</text>
+      <text x="40" y="66" class="t t-s t-m mono">SimulationCfg(physics=NewtonCfg(solver_cfg=CouplerProxyCfg(...), num_substeps=...))</text>
+      <!-- rigid -->
+      <rect x="50" y="95" width="300" height="160" rx="12" class="f-panel s-accent" stroke-width="2"/>
+      <text x="200" y="122" class="t t-c t-bold">剛体のソルバ（MJWarp）</text>
+      <text x="200" y="142" class="t t-s t-c t-m">CouplerEntryCfg(name="rigid", bodies=[...])</text>
+      <!-- franka icon -->
+      <g transform="translate(120,160)">
+        <rect x="0" y="70" width="40" height="12" rx="3" class="f-robot s-robot"/>
+        <line x1="20" y1="70" x2="30" y2="30" class="s-robot" stroke-width="12" stroke-linecap="round"/>
+        <line x1="30" y1="30" x2="85" y2="15" class="s-robot" stroke-width="10" stroke-linecap="round"/>
+        <line x1="85" y1="15" x2="110" y2="40" class="s-robot" stroke-width="8" stroke-linecap="round"/>
+        <path d="M100 42 h26 l-4 24 h-18 z" class="f-accent-soft s-accent" stroke-width="2"/>
+      </g>
+      <text x="300" y="185" class="t t-s t-c t-m">Franka</text><text x="300" y="201" class="t t-s t-c t-m">＋カップ</text>
+      <!-- mpm -->
+      <rect x="550" y="95" width="300" height="160" rx="12" class="f-panel s-sand" stroke-width="2"/>
+      <text x="700" y="122" class="t t-c t-bold">粒のソルバ（Implicit MPM）</text>
+      <text x="700" y="142" class="t t-s t-c t-m">CouplerEntryCfg(all_particles=True)</text>
+      <path d="M590 235 Q 640 190 700 205 T 810 200 L 810 240 L 590 240 Z" class="f-sand s-sand"/>
+      <g class="f-sand">
+        <circle cx="640" cy="185" r="3"/><circle cx="655" cy="178" r="3"/><circle cx="700" cy="190" r="3"/><circle cx="760" cy="186" r="3"/><circle cx="785" cy="192" r="3"/>
+      </g>
+      <text x="700" y="232" class="t t-s t-c">砂の粒（MPMObjectCfg）</text>
+      <!-- arrows -->
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="f-accent"/></marker>
+        <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="f-warn"/></marker>
+        <marker id="arrM" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--muted)"/></marker>
+        <pattern id="sandp" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" class="f-sand"/><circle cx="2" cy="2" r="1.2" class="s-sand" style="fill:var(--sand-dark)"/><circle cx="6" cy="6" r="1" style="fill:var(--sand-dark)"/></pattern>
+      </defs>
+      <line x1="355" y1="150" x2="543" y2="150" class="s-accent" stroke-width="2.5" marker-end="url(#arr)"/>
+      <text x="450" y="140" class="t t-s t-c">形を「代役」として渡す</text>
+      <line x1="543" y1="200" x2="355" y2="200" class="s-warn" stroke-width="2.5" marker-end="url(#arr2)"/>
+      <text x="450" y="222" class="t t-s t-c">砂から受けた力を返す</text>
+      <text x="450" y="172" class="t t-s t-c t-m mono">ProxyMapping</text>
+      <text x="450" y="186" class="t t-s t-c t-m mono">mode="lagged"</text>
+    </svg>
+    <figcaption>図0-2　剛体と砂の連成（two-way coupling）。設定クラスの名前は公式ドキュメント（Using Implicit MPM / Coupled Solvers）のもの。</figcaption>
+  </figure>
+
+  <h3>作業フォルダの置き方</h3>
+  <figure>
+    <svg viewBox="0 0 900 190" role="img" aria-label="フォルダ構成">
+      <rect x="20" y="15" width="400" height="160" rx="10" class="f-panel s-muted"/>
+      <text x="40" y="42" class="t t-bold mono">~/work/</text>
+      <text x="60" y="72" class="t mono">├─ IsaacLab/</text><text x="220" y="72" class="t t-s t-m">公式（v3.0.0 タグ）</text>
+      <text x="60" y="98" class="t mono">│   ├─ source/isaaclab_contrib/</text>
+      <text x="60" y="124" class="t mono">│   └─ scripts/</text>
+      <text x="60" y="150" class="t mono">└─ isaaclab-newton-franka-scoop/</text>
+      <rect x="470" y="15" width="410" height="160" rx="10" class="f-ok-soft s-ok"/>
+      <text x="490" y="42" class="t t-bold">自分のリポジトリに置くもの</text>
+      <text x="490" y="70" class="t t-s">・PLAN.md / docs/manual.html（この手順書）</text>
+      <text x="490" y="94" class="t t-s">・scoop_agent.py（ステップ 6 で作るスクリプト）</text>
+      <text x="490" y="118" class="t t-s">・notes.md（詰まった所・コマンド・数値のメモ）</text>
+      <text x="490" y="142" class="t t-s">・media/（動画・GIF・スクショ）</text>
+      <line x1="380" y1="146" x2="465" y2="110" class="s-ok" stroke-width="2" marker-end="url(#arrM)"/>
+    </svg>
+    <figcaption>図0-3　公式の IsaacLab と自分のリポジトリを並べて置く。公式側は直接いじらず、コピーしたものを自分の側で改造する。</figcaption>
+  </figure>
+</section>
+
+<!-- ================= 1 ================= -->
+<section class="step" id="s1">
+  <h2><span class="num">1</span>マシンの確認</h2>
+  <div class="step-meta"><span class="badge b-time">0:00–0:05</span>　前日に済ませておけるならそのほうがよい</div>
+
+  <div class="tablewrap"><table>
+    <tr><th>項目</th><th>必要なもの（v3.0.0 インストールページより）</th></tr>
+    <tr><td>OS</td><td>Ubuntu 22.04 以降（x86_64）、Linux aarch64（DGX Spark を含む）、Windows 11。<b>Mac は不可</b></td></tr>
+    <tr><td>GPU</td><td>NVIDIA の Turing 以降（compute capability 7.5 以上 ＝ RTX 20 シリーズ以降）</td></tr>
+    <tr><td>ドライバ</td><td>Linux は <b>580.65.06 以降</b>（Windows は 580.88 以降）</td></tr>
+    <tr><td>Python</td><td>3.12（uv が自動で用意するので、自分で入れなくてよい）</td></tr>
+    <tr><td>CUDA Toolkit</td><td>不要（Warp と PyTorch が必要な部品を同梱）</td></tr>
+  </table></div>
+
+  <div class="sub"><div class="dot">1</div><div>
+    <p>ターミナルで GPU とドライバを確かめる。</p>
+    <div class="code"><pre>nvidia-smi</pre></div>
+    <div class="term"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>terminal — イメージ</span></div>
+<pre><span class="t-dim">$</span> nvidia-smi
++-----------------------------------------------------------------------------+
+| NVIDIA-SMI 580.xx.xx    <span class="t-hl">Driver Version: 580.65.06</span>    CUDA Version: 13.0 |
+|-------------------------------+----------------------+----------------------+
+| GPU  Name                     | Bus-Id               |  Memory-Usage        |
+|   0  <span class="t-hl">NVIDIA GeForce RTX 4090</span>  | 00000000:01:00.0     |   512MiB / 24564MiB  |
++-----------------------------------------------------------------------------+</pre></div>
+    <p>見るのは黄色の枠の 2 か所だけ。ドライバが 580.65.06 より古ければ、先に更新してから進む。</p>
+  </div></div>
+
+  <div class="sub"><div class="dot">2</div><div>
+    <p>リモートのマシン（SSH）で作業する場合は、画面をどう見るかを決めておく。</p>
+    <div class="tablewrap"><table>
+      <tr><th>状況</th><th>使う表示（<code>--viz</code>）</th></tr>
+      <tr><td>マシンの前に座っている / リモートデスクトップ</td><td><code>newton_gl</code>（追加インストール不要）</td></tr>
+      <tr><td>SSH だけで、手元のブラウザで見たい</td><td><code>viser</code> か <code>rerun</code>（<code>uv run --extra viser</code> のように extra が必要）</td></tr>
+      <tr><td>画面はいらない</td><td><code>none</code>（または <code>--viz</code> を付けない）</td></tr>
+    </table></div>
+  </div></div>
+
+  <label class="check"><input type="checkbox" data-k="s1">ドライバ 580.65.06 以上、RTX 20 以降の GPU を確認した。画面の見方も決めた</label>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="step" id="s2">
+  <h2><span class="num">2</span>インストール</h2>
+  <div class="step-meta"><span class="badge b-time">0:05–0:20</span>　<span class="badge b-doc">公式記載</span>　Isaac Sim は入れない（Newton だけなら不要）</div>
+
+  <figure>
+    <svg viewBox="0 0 900 150" role="img" aria-label="インストールの3段階">
+      <g>
+        <rect x="20" y="30" width="250" height="90" rx="12" class="f-accent-soft s-accent"/>
+        <text x="145" y="64" class="t t-c t-bold">① uv を入れる</text>
+        <text x="145" y="88" class="t t-s t-c t-m">Python とパッケージの管理役</text>
+        <rect x="325" y="30" width="250" height="90" rx="12" class="f-accent-soft s-accent"/>
+        <text x="450" y="64" class="t t-c t-bold">② v3.0.0 を clone</text>
+        <text x="450" y="88" class="t t-s t-c t-m">タグを固定するのが大事</text>
+        <rect x="630" y="30" width="250" height="90" rx="12" class="f-ok-soft s-ok"/>
+        <text x="755" y="64" class="t t-c t-bold">③ uv run で自動構築</text>
+        <text x="755" y="88" class="t t-s t-c t-m">初回の実行時に依存を全部入れる</text>
+        <line x1="272" y1="75" x2="320" y2="75" class="s-accent" stroke-width="2.5" marker-end="url(#arr)"/>
+        <line x1="577" y1="75" x2="625" y2="75" class="s-accent" stroke-width="2.5" marker-end="url(#arr)"/>
+      </g>
+    </svg>
+    <figcaption>図2-1　インストールは 3 段階。「pip install」や「./isaaclab.sh -i」は使わない（uv が推奨経路）。</figcaption>
+  </figure>
+
+  <div class="sub"><div class="dot">1</div><div>
+    <p>uv を入れる（入っていれば飛ばす）。入れた後はターミナルを開き直す。</p>
+    <div class="code"><pre>curl -LsSf https://astral.sh/uv/install.sh | sh</pre></div>
+  </div></div>
+
+  <div class="sub"><div class="dot">2</div><div>
+    <p>作業フォルダを作り、公式と自分のリポジトリを並べて clone する。<b><code>--branch v3.0.0</code> を必ず付ける</b>（付けないと開発中の main が来る）。</p>
+    <div class="code"><pre>mkdir -p ~/work &amp;&amp; cd ~/work
+git clone https://github.com/isaac-sim/IsaacLab.git --branch v3.0.0
+git clone https://github.com/ktakita1011/isaaclab-newton-franka-scoop.git
+cd IsaacLab</pre></div>
+  </div></div>
+
+  <div class="sub"><div class="dot">3</div><div>
+    <p>コマンドの一覧を出す。初回は依存の取得が走るので数分かかる。最後にヘルプが出れば成功。</p>
+    <div class="code"><pre>uv run isaaclab --help</pre></div>
+    <div class="term"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>terminal — イメージ</span></div>
+<pre><span class="t-dim">~/work/IsaacLab$</span> uv run isaaclab --help
+<span class="t-dim">Using CPython 3.12.x
+Creating virtual environment at: .venv
+Installed 2xx packages in 4m 12s</span>
+usage: isaaclab [-h] {<span class="t-y">train</span>,<span class="t-y">play</span>,<span class="t-y">zero_agent</span>,random_agent,benchmark,<span class="t-y">list_envs</span>,<span class="t-y">example</span>,demo,...}</pre></div>
+    <p>この先で使うのは黄色のサブコマンド。<code>example</code> の書き方はドキュメントで確かめきれていないので、ここで <code>uv run isaaclab example --help</code> も見ておく <span class="badge b-check">要確認</span></p>
+  </div></div>
+
+  <div class="callout c-info"><strong>メモの習慣</strong>実行したコマンドと、かかった時間は <code>notes.md</code> にその場で書く。記事の「環境構築」の節がそのまま書ける。</div>
+  <label class="check"><input type="checkbox" data-k="s2">uv run isaaclab --help が通った</label>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="step" id="s3">
+  <h2><span class="num">3</span>動作確認（Cartpole を Newton で動かす）</h2>
+  <div class="step-meta"><span class="badge b-time">0:20–0:30</span>　<span class="badge b-doc">公式記載</span>　砂に行く前に「表示が出る」ことだけ確かめる</div>
+
+  <div class="sub"><div class="dot">1</div><div>
+    <p>タスクの一覧から、今日使うタスクがあるかを確かめる。</p>
+    <div class="code"><pre>uv run isaaclab list_envs --show_presets | grep -i -E "pour|cartpole"</pre></div>
+    <div class="term"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>terminal — イメージ</span></div>
+<pre><span class="t-dim">$</span> uv run isaaclab list_envs --show_presets | grep -i -E "pour|cartpole"
+| Isaac-Cartpole              | ... | physx, newton_mjwarp, ... |
+| Isaac-Cartpole-Direct       | ... | physx, newton_mjwarp, ... |
+| <span class="t-hl">IsaacContrib-Franka-Pour</span>    | ... | ...                       |</pre></div>
+    <p><code>IsaacContrib-Franka-Pour</code> が出なければ、タスク名が版で違う可能性がある。<code>grep -i franka</code> で探し直す。</p>
+  </div></div>
+
+  <div class="sub"><div class="dot">2</div><div>
+    <p>何もしない方策（zero agent）で Cartpole を表示する。</p>
+    <div class="code"><pre>uv run isaaclab zero_agent --task Isaac-Cartpole --viz newton_gl</pre></div>
+    <figure>
+      <svg viewBox="0 0 900 400" role="img" aria-label="Newton GL ビューアのイメージ">
+        <rect x="20" y="10" width="860" height="380" rx="10" style="fill:var(--viewer-bg)"/>
+        <rect x="20" y="10" width="860" height="30" rx="10" style="fill:#3a3f49"/>
+        <circle cx="40" cy="25" r="6" fill="#ff5f57"/><circle cx="60" cy="25" r="6" fill="#febc2e"/><circle cx="80" cy="25" r="6" fill="#28c840"/>
+        <text x="450" y="30" class="t t-c" style="fill:#cfd3da">Newton GL Viewer</text>
+        <!-- floor grid perspective -->
+        <g style="stroke:var(--viewer-grid)" stroke-width="1">
+          <line x1="80" y1="360" x2="820" y2="360"/><line x1="140" y1="310" x2="760" y2="310"/><line x1="190" y1="270" x2="710" y2="270"/><line x1="230" y1="240" x2="670" y2="240"/>
+          <line x1="80" y1="360" x2="230" y2="240"/><line x1="265" y1="360" x2="340" y2="240"/><line x1="450" y1="360" x2="450" y2="240"/><line x1="635" y1="360" x2="560" y2="240"/><line x1="820" y1="360" x2="670" y2="240"/>
+        </g>
+        <!-- cartpoles grid -->
+        <g fill="#9fb4d8" stroke="#6b7fa3">
+          <g transform="translate(250,250)"><rect x="-22" y="0" width="44" height="14" rx="3"/><line x1="0" y1="0" x2="8" y2="-60" stroke-width="5" stroke="#e5c07b"/></g>
+          <g transform="translate(450,250)"><rect x="-22" y="0" width="44" height="14" rx="3"/><line x1="0" y1="0" x2="-12" y2="-58" stroke-width="5" stroke="#e5c07b"/></g>
+          <g transform="translate(650,250)"><rect x="-22" y="0" width="44" height="14" rx="3"/><line x1="0" y1="0" x2="20" y2="-55" stroke-width="5" stroke="#e5c07b"/></g>
+          <g transform="translate(220,320)"><rect x="-26" y="0" width="52" height="16" rx="3"/><line x1="0" y1="0" x2="-6" y2="-72" stroke-width="6" stroke="#e5c07b"/></g>
+          <g transform="translate(450,320)"><rect x="-26" y="0" width="52" height="16" rx="3"/><line x1="0" y1="0" x2="14" y2="-70" stroke-width="6" stroke="#e5c07b"/></g>
+          <g transform="translate(680,320)"><rect x="-26" y="0" width="52" height="16" rx="3"/><line x1="0" y1="0" x2="-22" y2="-66" stroke-width="6" stroke="#e5c07b"/></g>
+        </g>
+        <!-- side panel -->
+        <rect x="700" y="55" width="165" height="120" rx="8" style="fill:#1f232a;opacity:.92"/>
+        <text x="712" y="78" class="t t-s" style="fill:#cfd3da">FPS: 60</text>
+        <text x="712" y="98" class="t t-s" style="fill:#cfd3da">envs: 64</text>
+        <text x="712" y="118" class="t t-s" style="fill:#cfd3da">[Space] 一時停止</text>
+        <text x="712" y="138" class="t t-s" style="fill:#cfd3da">右ドラッグ: 視点回転</text>
+        <text x="712" y="158" class="t t-s" style="fill:#cfd3da">ホイール: ズーム</text>
+      </svg>
+      <figcaption>図3-1　Newton GL ビューアのイメージ。台車と棒がたくさん並び、棒がぱたぱた倒れていれば OK（何もしない方策なので倒れるのが正常）。<span class="mock-note">操作キーは当日ビューアのヘルプで確かめること。</span></figcaption>
+    </figure>
+    <div class="shot">📷 自分の画面：Cartpole が並んだビューア（記事の「動作確認」用）</div>
+  </div></div>
+
+  <div class="callout c-warn"><strong>画面が出ないとき</strong><code>$DISPLAY</code> が無いと newton_gl は画面を出さずに EGL（画面なしの描画）に切り替わる。SSH なら <code>uv run --extra viser isaaclab zero_agent --task Isaac-Cartpole --viz viser</code> を試し、ターミナルに出る URL をブラウザで開く。</div>
+  <label class="check"><input type="checkbox" data-k="s3">Cartpole が画面に出た／Pour のタスク名を確認した</label>
+</section>
+
+<!-- ================= 4 ================= -->
+<section class="step" id="s4">
+  <h2><span class="num">4</span>砂の作例を動かす（★ 0:45 の関門）</h2>
+  <div class="step-meta"><span class="badge b-time">0:30–0:45</span>　<span class="badge b-doc">公式記載</span>　Using Implicit MPM のページにある作例</div>
+
+  <div class="sub"><div class="dot">1</div><div>
+    <p>まず砂だけ：砂の山が崩れる作例。</p>
+    <div class="code"><pre>uv run isaaclab example mpm-granular</pre></div>
+  </div></div>
+
+  <div class="sub"><div class="dot">2</div><div>
+    <p>次に連成：球が砂の穴に落ちて、砂を押しのける作例。<b>今日の本番と同じ仕組み（剛体↔砂）</b>なので、ここが動けば先に進める。</p>
+    <div class="code"><pre>uv run isaaclab example mpm-two-way-coupling</pre></div>
+    <figure>
+      <svg viewBox="0 0 900 340" role="img" aria-label="two-way couplingの作例イメージ">
+        <rect x="20" y="10" width="860" height="320" rx="10" style="fill:var(--viewer-bg)"/>
+        <rect x="20" y="10" width="860" height="30" rx="10" style="fill:#3a3f49"/>
+        <text x="450" y="30" class="t t-c" style="fill:#cfd3da">Newton GL Viewer — mpm-two-way-coupling</text>
+        <!-- before -->
+        <text x="235" y="70" class="t t-c t-bold" style="fill:#cfd3da">落ちる前</text>
+        <path d="M80 280 L 390 280 L 390 230 L 80 230 Z" fill="url(#sandp)"/>
+        <circle cx="235" cy="120" r="28" fill="#9fb4d8" stroke="#6b7fa3" stroke-width="2"/>
+        <line x1="235" y1="155" x2="235" y2="200" stroke="#cfd3da" stroke-width="2" marker-end="url(#arrM)"/>
+        <!-- after -->
+        <text x="665" y="70" class="t t-c t-bold" style="fill:#cfd3da">落ちた後</text>
+        <path d="M510 280 L 820 280 L 820 230 L 720 230 Q 700 200 690 214 Q 665 250 640 214 Q 630 200 610 230 L 510 230 Z" fill="url(#sandp)"/>
+        <circle cx="665" cy="226" r="28" fill="#9fb4d8" stroke="#6b7fa3" stroke-width="2"/>
+        <g fill="var(--sand)"><circle cx="612" cy="196" r="3"/><circle cx="620" cy="186" r="3"/><circle cx="712" cy="190" r="3"/><circle cx="720" cy="200" r="3"/><circle cx="702" cy="182" r="3"/></g>
+        <text x="665" y="310" class="t t-s t-c" style="fill:#e5c07b">球の周りが盛り上がる・粒が跳ねる ＝ 力が双方向に伝わっている</text>
+        <text x="235" y="310" class="t t-s t-c" style="fill:#cfd3da">砂（粒）は表面に点や面で描かれる</text>
+      </svg>
+      <figcaption>図4-1　作例の見え方のイメージ。球がめり込み、周りの砂が押しのけられていれば連成が効いている。</figcaption>
+    </figure>
+    <div class="shot">📷 自分の画面：球が砂に沈んだ瞬間（記事の「まず公式作例」用）</div>
+  </div></div>
+
+  <h3>関門の判定</h3>
+  <figure>
+    <svg viewBox="0 0 900 230" role="img" aria-label="関門の判定フロー">
+      <rect x="320" y="15" width="260" height="56" rx="28" class="f-accent-soft s-accent"/>
+      <text x="450" y="40" class="t t-c t-bold">0:45 時点で</text><text x="450" y="60" class="t t-s t-c">mpm-two-way-coupling は動いた？</text>
+      <line x1="390" y1="73" x2="200" y2="125" class="s-ok" stroke-width="2.5" marker-end="url(#arrM)"/>
+      <line x1="510" y1="73" x2="700" y2="125" class="s-bad" stroke-width="2.5" marker-end="url(#arrM)"/>
+      <text x="270" y="100" class="t t-bold" style="fill:var(--ok)">はい</text>
+      <text x="610" y="100" class="t t-bold" style="fill:var(--bad)">いいえ</text>
+      <rect x="40" y="130" width="330" height="80" rx="12" class="f-ok-soft s-ok"/>
+      <text x="205" y="162" class="t t-c t-bold">ステップ 5 へ進む</text>
+      <text x="205" y="186" class="t t-s t-c">本番（すくう）ルート</text>
+      <rect x="530" y="130" width="340" height="80" rx="12" class="f-bad-soft s-bad"/>
+      <text x="700" y="158" class="t t-c t-bold">エラー文を notes.md に貼り、原因調査へ</text>
+      <text x="700" y="182" class="t t-s t-c">ステップ 9 の表 → だめなら</text>
+      <text x="700" y="200" class="t t-s t-c">「動かすまで」の記事に切り替え（ステップ 10）</text>
+    </svg>
+    <figcaption>図4-2　0:45 の関門。ここで粘りすぎない。</figcaption>
+  </figure>
+  <label class="check"><input type="checkbox" data-k="s4">mpm-two-way-coupling で、球が砂を押しのけるのを見た</label>
+</section>
+
+<!-- ================= 5 ================= -->
+<section class="step" id="s5">
+  <h2><span class="num">5</span>Franka Pour を動かして、コードを読む</h2>
+  <div class="step-meta"><span class="badge b-time">0:45–1:30</span>　目的は「改造に必要な 5 か所」を見つけること。学習（train）はしない</div>
+
+  <div class="sub"><div class="dot">1</div><div>
+    <p>シーンを表示する。何もしない方策で 1 環境だけ出す。<span class="badge b-check">要確認</span>（Pour で zero_agent が使えるかはドキュメントに無い）</p>
+    <div class="code"><pre>uv run isaaclab zero_agent --task IsaacContrib-Franka-Pour --num_envs 1 --viz newton_gl</pre></div>
+    <p>動かなければ、学習を数回だけ回して表示する（公式の学習コマンドを短くしたもの）。初回はリセット用のデータ（20,000 行）を自動でダウンロードする。</p>
+    <div class="code"><pre>uv run isaaclab train --rl_library rsl_rl --task IsaacContrib-Franka-Pour \
+  --num_envs 16 --max_iterations 5 --viz newton_gl</pre></div>
+    <figure>
+      <svg viewBox="0 0 900 360" role="img" aria-label="Franka Pourシーンのイメージ">
+        <rect x="20" y="10" width="860" height="340" rx="10" style="fill:var(--viewer-bg)"/>
+        <rect x="20" y="10" width="860" height="30" rx="10" style="fill:#3a3f49"/>
+        <text x="450" y="30" class="t t-c" style="fill:#cfd3da">Newton GL Viewer — IsaacContrib-Franka-Pour（イメージ）</text>
+        <line x1="60" y1="300" x2="840" y2="300" stroke="#3c424d" stroke-width="2"/>
+        <!-- franka -->
+        <rect x="120" y="285" width="70" height="16" rx="3" fill="#e8e8ea" stroke="#8a8f98"/>
+        <line x1="155" y1="285" x2="175" y2="170" stroke="#e8e8ea" stroke-width="20" stroke-linecap="round"/>
+        <line x1="175" y1="170" x2="330" y2="125" stroke="#e8e8ea" stroke-width="16" stroke-linecap="round"/>
+        <line x1="330" y1="125" x2="400" y2="160" stroke="#e8e8ea" stroke-width="12" stroke-linecap="round"/>
+        <!-- gripper + cup tilted -->
+        <g transform="translate(420,170) rotate(55)">
+          <rect x="-10" y="-30" width="8" height="26" fill="#bfc3ca"/><rect x="34" y="-30" width="8" height="26" fill="#bfc3ca"/>
+          <path d="M-6 -6 h44 l-6 60 h-32 z" fill="#7aa2f7" fill-opacity=".35" stroke="#7aa2f7" stroke-width="2.5"/>
+          <path d="M-2 22 h36 l-3 30 h-30 z" fill="url(#sandp)"/>
+        </g>
+        <!-- stream -->
+        <g fill="var(--sand)"><circle cx="452" cy="232" r="3"/><circle cx="458" cy="246" r="3"/><circle cx="462" cy="260" r="3"/><circle cx="466" cy="272" r="3"/></g>
+        <!-- receiver -->
+        <path d="M430 250 h80 l-8 50 h-64 z" fill="#98c379" fill-opacity=".25" stroke="#98c379" stroke-width="2.5"/>
+        <path d="M440 284 h60 l-3 16 h-54 z" fill="url(#sandp)"/>
+        <!-- labels -->
+        <g class="t t-s" style="fill:#e5c07b">
+          <text x="520" y="140">① カップ（どう腕に付いている？）</text>
+          <line x1="518" y1="136" x2="470" y2="170" stroke="#e5c07b"/>
+          <text x="560" y="210">② 中の粒（どこに・どう生成？）</text>
+          <line x1="558" y1="206" x2="460" y2="215" stroke="#e5c07b"/>
+          <text x="560" y="270">③ 受け側の器（注ぎ先）</text>
+          <line x1="558" y1="266" x2="512" y2="270" stroke="#e5c07b"/>
+          <text x="190" y="110">④ 腕の動かし方（行動空間）</text>
+          <text x="60" y="330">⑤ 物理の設定（CouplerProxyCfg・MPMSolverCfg・substeps）はコード側</text>
+        </g>
+      </svg>
+      <figcaption>図5-1　Pour のシーンのイメージ（中身は公式ドキュメントの説明から描いたもの。実際の形・配置は当日確かめる）。注ぐ量の目標は <code>env.pour_target_frac</code>、カップに入れる量は <code>env.source_fill_level</code>（既定 0.70）。</figcaption>
+    </figure>
+    <div class="shot">📷 自分の画面：Pour のシーン全体</div>
+  </div></div>
+
+  <div class="sub"><div class="dot">2</div><div>
+    <p>タスクのコードを探す。</p>
+    <div class="code"><pre># タスクを登録しているファイル
+grep -rln "Franka-Pour" source/
+
+# 改造で触る設定がどこにあるか
+grep -rn -E "MPMObjectCfg|MPMGridCfg|MPMParticleMaterialCfg|CouplerProxyCfg|MPMSolverCfg|source_fill_level|num_substeps" \
+  source/isaaclab_contrib | head -40
+
+# zero_agent の本体（ステップ 6 でコピーして改造する）
+grep -rln "zero_agent" source/ scripts/ | head</pre></div>
+  </div></div>
+
+  <div class="sub"><div class="dot">3</div><div>
+    <p>次の 5 か所を見つけて、<code>notes.md</code> に「ファイル名:行番号」で書き写す。ステップ 6 はこのメモだけを見て進められる状態にする。</p>
+    <figure>
+      <svg viewBox="0 0 900 290" role="img" aria-label="コードの読み方マップ">
+        <rect x="20" y="20" width="230" height="250" rx="12" class="f-accent-soft s-accent"/>
+        <text x="135" y="50" class="t t-c t-bold">タスク登録</text>
+        <text x="135" y="72" class="t t-s t-c t-m mono">gym.register(</text>
+        <text x="135" y="90" class="t t-s t-c t-m mono">"IsaacContrib-Franka-Pour")</text>
+        <text x="135" y="130" class="t t-s t-c">ここから env の設定</text>
+        <text x="135" y="148" class="t t-s t-c">クラスへたどる</text>
+        <line x1="252" y1="145" x2="300" y2="145" class="s-accent" stroke-width="2.5" marker-end="url(#arr)"/>
+        <g>
+          <rect x="305" y="20" width="575" height="250" rx="12" class="f-panel s-muted"/>
+          <text x="325" y="48" class="t t-bold">env の設定クラスで探す 5 か所</text>
+          <rect x="325" y="62" width="535" height="36" rx="6" class="f-code"/>
+          <text x="340" y="85" class="t t-s"><tspan class="t-bold">① カップ</tspan>　腕にどう付くか（固定 / 掴む）、形と大きさ</text>
+          <rect x="325" y="104" width="535" height="36" rx="6" class="f-code"/>
+          <text x="340" y="127" class="t t-s"><tspan class="t-bold">② 粒</tspan>　MPMObjectCfg / MPMGridCfg の lower・upper・voxel_size、材質の場所</text>
+          <rect x="325" y="146" width="535" height="36" rx="6" class="f-code"/>
+          <text x="340" y="169" class="t t-s"><tspan class="t-bold">③ 連成</tspan>　CouplerProxyCfg の bodies（どのボディを砂側に見せているか）</text>
+          <rect x="325" y="188" width="535" height="36" rx="6" class="f-code"/>
+          <text x="340" y="211" class="t t-s"><tspan class="t-bold">④ 行動空間</tspan>　関節角？手先の差分（IK）？ 次元数はいくつ？</text>
+          <rect x="325" y="230" width="535" height="32" rx="6" class="f-code"/>
+          <text x="340" y="251" class="t t-s"><tspan class="t-bold">⑤ リセット</tspan>　reset dataset と reset_solver_state() の呼び方</text>
+        </g>
+      </svg>
+      <figcaption>図5-2　コードの読み方。登録から設定クラスにたどり、5 か所だけ拾う。全部を理解しようとしない。</figcaption>
+    </figure>
+    <div class="callout c-info"><strong>行動空間（④）がいちばん大事</strong>ステップ 6 で腕を台本どおりに動かすとき、何を渡せば腕が動くかがここで決まる。<code>print(env.action_space)</code> の出力も notes.md に貼っておく。</div>
+  </div></div>
+  <label class="check"><input type="checkbox" data-k="s5">5 か所を notes.md に書いた（特に行動空間）</label>
+</section>
+
+<!-- ================= 6 ================= -->
+<section class="step" id="s6">
+  <h2><span class="num">6</span>すくう動きに改造する</h2>
+  <div class="step-meta"><span class="badge b-time">1:30–3:00</span>　<span class="badge b-check">要確認</span>　コードは骨組み。★の行はステップ 5 のメモに合わせて書き換える</div>
+
+  <h3>やることの全体</h3>
+  <figure>
+    <svg viewBox="0 0 900 250" role="img" aria-label="Pourからscoopへの変更点">
+      <rect x="20" y="20" width="390" height="210" rx="12" class="f-panel s-muted"/>
+      <text x="215" y="48" class="t t-c t-bold">Pour（元）</text>
+      <path d="M150 95 h60 l-6 70 h-48 z" class="f-accent-soft s-accent" stroke-width="2"/>
+      <path d="M156 125 h48 l-3 40 h-42 z" fill="url(#sandp)"/>
+      <text x="180" y="190" class="t t-s t-c">砂はカップの中から始まる</text>
+      <path d="M270 140 h70 l-6 40 h-58 z" fill="none" stroke="#98c379" stroke-width="2"/>
+      <text x="305" y="205" class="t t-s t-c">受け側の器</text>
+      <line x1="415" y1="125" x2="485" y2="125" class="s-accent" stroke-width="3" marker-end="url(#arr)"/>
+      <rect x="490" y="20" width="390" height="210" rx="12" class="f-ok-soft s-ok"/>
+      <text x="685" y="48" class="t t-c t-bold">Scoop（改造後）</text>
+      <path d="M700 75 h60 l-6 70 h-48 z" class="f-accent-soft s-accent" stroke-width="2"/>
+      <text x="730" y="66" class="t t-s t-c">カップは空のまま流用</text>
+      <rect x="540" y="160" width="300" height="46" rx="4" fill="none" class="s-ink" stroke-width="2"/>
+      <rect x="543" y="176" width="294" height="28" fill="url(#sandp)"/>
+      <text x="690" y="222" class="t t-s t-c">床のトレイに砂を敷く（MPMGridCfg の範囲を変える）</text>
+    </svg>
+    <figcaption>図6-1　変更は「砂の置き場所」と「腕の動かし方」の 2 つだけ。カップの形は作り直さない。受け側の器は消すか、そのまま放置でよい。</figcaption>
+  </figure>
+
+  <div class="sub"><div class="dot">1</div><div>
+    <p>zero_agent の本体を自分のリポジトリにコピーして、<code>scoop_agent.py</code> にする（ステップ 5 で見つけたパスを使う）。</p>
+    <div class="code"><pre>cp ~/work/IsaacLab/&lt;zero_agent のパス&gt; ~/work/isaaclab-newton-franka-scoop/scoop_agent.py</pre></div>
+  </div></div>
+
+  <div class="sub"><div class="dot">2</div><div>
+    <p>砂をトレイに敷く。カップの中ではなく、床に浅く広く置く。</p>
+    <figure>
+      <svg viewBox="0 0 900 260" role="img" aria-label="トレイの寸法">
+        <text x="30" y="30" class="t t-bold">横から見た図（x: 前方, z: 上）</text>
+        <line x1="60" y1="210" x2="840" y2="210" class="s-muted" stroke-width="2"/>
+        <rect x="80" y="150" width="60" height="60" class="f-robot s-robot"/><text x="110" y="232" class="t t-s t-c">Franka の台座 (x=0)</text>
+        <rect x="380" y="176" width="300" height="34" fill="url(#sandp)" class="s-sand"/>
+        <line x1="380" y1="140" x2="380" y2="176" class="s-accent" stroke-dasharray="3 3"/><line x1="680" y1="140" x2="680" y2="176" class="s-accent" stroke-dasharray="3 3"/>
+        <line x1="380" y1="148" x2="680" y2="148" class="s-accent" stroke-width="1.5" marker-end="url(#arr)"/>
+        <text x="530" y="140" class="t t-s t-c">x: 0.45 → 0.75 m（30 cm）</text>
+        <line x1="700" y1="210" x2="700" y2="176" class="s-accent" stroke-width="1.5" marker-end="url(#arr)"/>
+        <text x="710" y="196" class="t t-s">z: 0 → 0.05 m（深さ 5 cm）</text>
+        <text x="530" y="236" class="t t-s t-c">y: −0.10 → 0.10 m（幅 20 cm）</text>
+        <text x="30" y="255" class="t t-s t-m">数値は出発点。腕が届く範囲・カップの大きさに合わせて変える。粒の数は体積と voxel_size で決まるので、まず小さく。</text>
+      </svg>
+      <figcaption>図6-2　トレイの範囲（環境ごとのローカル座標）。最初は浅く小さく作り、動いたら広げる。</figcaption>
+    </figure>
+    <div class="code"><pre># ★ ステップ 5 の「② 粒」の設定を、次のように上書きする（クラス名は公式ドキュメント記載のもの）
+VOXEL = 0.02   # ★ Pour 側の MPMSolverCfg の voxel_size と必ず同じ値にする
+
+env_cfg.scene.media.spawn = MPMGridCfg(        # ★ "media" は Pour 側の名前に合わせる
+    lower=(0.45, -0.10, 0.00),
+    upper=(0.75,  0.10, 0.05),
+    voxel_size=VOXEL,
+    particles_per_cell=2.0,                     # 軸ごとの数。2 倍にすると粒は約 8 倍
+    particle_placement="cell_center",
+)
+# 床にトレイ（壁）が必要なら、剛体の箱を 4 枚置いて CouplerProxyCfg の bodies に足す ★</pre></div>
+    <div class="callout c-warn"><strong>Pour のリセットに注意</strong>Pour はリセット時に「保存済みの状態」（reset dataset）を書き戻す作りになっている。粒の配置を変えると、それと食い違ってエラーや変な初期状態になるかもしれない。そのときは、リセットの処理（ステップ 5 の⑤）を無効にして、最初の 1 回だけ流す運用にする。</div>
+  </div></div>
+
+  <div class="sub"><div class="dot">3</div><div>
+    <p>すくう動きを 5 つの区間に分けて、台本で動かす。</p>
+    <figure>
+      <svg viewBox="0 0 900 230" role="img" aria-label="すくう動作の5区間">
+        <g id="tray">
+        </g>
+        <!-- 5 panels of 170 width -->
+        <g transform="translate(10,0)">
+          <rect x="0" y="10" width="168" height="200" rx="10" class="f-panel s-muted"/>
+          <text x="84" y="34" class="t t-c t-bold">① 構え</text>
+          <rect x="14" y="150" width="140" height="22" fill="url(#sandp)"/>
+          <path d="M60 70 h40 l-5 40 h-30 z" class="f-accent-soft s-accent" stroke-width="2"/>
+          <text x="84" y="196" class="t t-s t-c">トレイの真上</text>
+        </g>
+        <g transform="translate(188,0)">
+          <rect x="0" y="10" width="168" height="200" rx="10" class="f-panel s-muted"/>
+          <text x="84" y="34" class="t t-c t-bold">② 差し込み</text>
+          <rect x="14" y="150" width="140" height="22" fill="url(#sandp)"/>
+          <g transform="translate(55,128) rotate(-60)"><path d="M-20 -20 h40 l-5 40 h-30 z" class="f-accent-soft s-accent" stroke-width="2"/></g>
+          <line x1="90" y1="80" x2="65" y2="118" class="s-ink" stroke-width="1.5" marker-end="url(#arrM)"/>
+          <text x="84" y="196" class="t t-s t-c">60°傾けて砂へ</text>
+        </g>
+        <g transform="translate(366,0)">
+          <rect x="0" y="10" width="168" height="200" rx="10" class="f-panel s-muted"/>
+          <text x="84" y="34" class="t t-c t-bold">③ 引く</text>
+          <rect x="14" y="150" width="140" height="22" fill="url(#sandp)"/>
+          <g transform="translate(115,140) rotate(-60)"><path d="M-20 -20 h40 l-5 40 h-30 z" class="f-accent-soft s-accent" stroke-width="2"/><path d="M-14 0 h28 l-3 20 h-22 z" fill="url(#sandp)"/></g>
+          <line x1="40" y1="120" x2="90" y2="120" class="s-ink" stroke-width="1.5" marker-end="url(#arrM)"/>
+          <text x="84" y="196" class="t t-s t-c">砂の中を水平に</text>
+        </g>
+        <g transform="translate(544,0)">
+          <rect x="0" y="10" width="168" height="200" rx="10" class="f-panel s-muted"/>
+          <text x="84" y="34" class="t t-c t-bold">④ 起こす</text>
+          <rect x="14" y="150" width="140" height="22" fill="url(#sandp)"/>
+          <path d="M100 100 h40 l-5 40 h-30 z" class="f-accent-soft s-accent" stroke-width="2"/>
+          <path d="M104 118 h32 l-3 22 h-26 z" fill="url(#sandp)"/>
+          <path d="M70 90 a30 30 0 0 1 30 -10" class="s-ink" stroke-width="1.5" marker-end="url(#arrM)"/>
+          <text x="84" y="196" class="t t-s t-c">カップを水平に戻す</text>
+        </g>
+        <g transform="translate(722,0)">
+          <rect x="0" y="10" width="168" height="200" rx="10" class="f-ok-soft s-ok"/>
+          <text x="84" y="34" class="t t-c t-bold">⑤ 持ち上げる</text>
+          <rect x="14" y="150" width="140" height="22" fill="url(#sandp)"/>
+          <path d="M100 50 h40 l-5 40 h-30 z" class="f-accent-soft s-accent" stroke-width="2"/>
+          <path d="M104 68 h32 l-3 22 h-26 z" fill="url(#sandp)"/>
+          <line x1="120" y1="135" x2="120" y2="100" class="s-ink" stroke-width="1.5" marker-end="url(#arrM)"/>
+          <text x="84" y="196" class="t t-s t-c">ゆっくり上へ</text>
+        </g>
+      </svg>
+      <figcaption>図6-3　すくう動作の 5 区間（横から見た図）。①→⑤ を区間ごとに直線補間でつなぐ。</figcaption>
+    </figure>
+    <div class="code"><pre># scoop_agent.py の中で、zero_agent の「actions = torch.zeros(...)」を置き換える
+import numpy as np
+import torch
+
+# (所要秒, 手先位置 [x, y, z] (m), カップの傾き (deg))  ← 環境ごとのローカル座標
+PHASES = [
+    (1.0, (0.50, 0.0, 0.25),  0),   # ① 構え
+    (1.0, (0.50, 0.0, 0.06), 60),   # ② 差し込み
+    (1.5, (0.68, 0.0, 0.04), 60),   # ③ 引く
+    (1.0, (0.68, 0.0, 0.06),  0),   # ④ 起こす
+    (1.5, (0.68, 0.0, 0.30),  0),   # ⑤ 持ち上げる
+]
+
+def target_at(t):
+    """時刻 t の目標（手先位置, 傾き）を、区間の直線補間で返す"""
+    start_pos, start_tilt = np.array(PHASES[0][1]), PHASES[0][2]
+    for dur, pos, tilt in PHASES:
+        if t &lt;= dur:
+            a = t / dur
+            return (1 - a) * start_pos + a * np.array(pos), (1 - a) * start_tilt + a * tilt
+        t -= dur
+        start_pos, start_tilt = np.array(pos), tilt
+    return start_pos, start_tilt
+
+def make_action(env, t):
+    pos, tilt = target_at(t)
+    # ★ ステップ 5 の「④ 行動空間」に合わせて変換する
+    #   - 手先の絶対姿勢（IK）なら: pos と、tilt から作った四元数を並べる
+    #   - 手先の差分なら: (目標 - 現在の手先) を渡す
+    #   - 関節角なら: Isaac Lab の DifferentialIKController で関節角に直す
+    raise NotImplementedError("行動空間に合わせて書く")
+
+# ループ側（zero_agent の while の中）
+# t = step_count * env.unwrapped.step_dt
+# actions = make_action(env, t)</pre></div>
+  </div></div>
+
+  <div class="sub"><div class="dot">4</div><div>
+    <p>1 環境・画面ありで流して、見ながら直す。</p>
+    <div class="code"><pre>cd ~/work/IsaacLab
+uv run python ~/work/isaaclab-newton-franka-scoop/scoop_agent.py \
+  --task IsaacContrib-Franka-Pour --num_envs 1 --viz newton_gl</pre></div>
+    <p><span class="badge b-check">要確認</span> コピー元のスクリプトの引数の受け取り方によって、起動の書き方は変わる。</p>
+  </div></div>
+
+  <h3>うまくいかないときは、この順で単純にする</h3>
+  <figure>
+    <svg viewBox="0 0 900 140" role="img" aria-label="単純化の順番">
+      <rect x="20" y="30" width="250" height="80" rx="12" class="f-panel s-muted"/>
+      <text x="145" y="64" class="t t-c t-bold">③ 引くをやめる</text><text x="145" y="88" class="t t-s t-c">①②④⑤ だけにする</text>
+      <rect x="325" y="30" width="250" height="80" rx="12" class="f-panel s-muted"/>
+      <text x="450" y="64" class="t t-c t-bold">真上から差して上げる</text><text x="450" y="88" class="t t-s t-c">傾けない（0°のまま）</text>
+      <rect x="630" y="30" width="250" height="80" rx="12" class="f-panel s-muted"/>
+      <text x="755" y="64" class="t t-c t-bold">砂を浅く / 器を深く</text><text x="755" y="88" class="t t-s t-c">入りやすく、こぼれにくく</text>
+      <line x1="272" y1="70" x2="320" y2="70" class="s-ink" stroke-width="2" marker-end="url(#arrM)"/>
+      <line x1="577" y1="70" x2="625" y2="70" class="s-ink" stroke-width="2" marker-end="url(#arrM)"/>
+    </svg>
+    <figcaption>図6-4　詰まったら左から順に単純にする。どの段階でも「砂が持ち上がる絵」が撮れればゴール達成。</figcaption>
+  </figure>
+  <label class="check"><input type="checkbox" data-k="s6">砂がカップに入った状態で持ち上がった</label>
+</section>
+
+<!-- ================= 7 ================= -->
+<section class="step" id="s7">
+  <h2><span class="num">7</span>すくえた量を測る</h2>
+  <div class="step-meta"><span class="badge b-time">3:00–3:15</span>　記事に数字を入れるため</div>
+  <div class="grid2">
+    <figure>
+      <svg viewBox="0 0 420 260" role="img" aria-label="粒の数え方">
+        <rect x="10" y="10" width="400" height="240" rx="12" class="f-panel s-muted"/>
+        <rect x="140" y="50" width="140" height="120" rx="4" fill="none" class="s-accent" stroke-width="2" stroke-dasharray="6 4"/>
+        <text x="290" y="64" class="t t-s" style="fill:var(--accent)">カップの箱</text>
+        <text x="290" y="80" class="t t-s t-m">（中心 ± 半分の大きさ）</text>
+        <path d="M160 60 h100 l-10 100 h-80 z" class="f-accent-soft s-accent" stroke-width="2"/>
+        <g class="f-ok"><circle cx="190" cy="140" r="4"/><circle cx="205" cy="128" r="4"/><circle cx="220" cy="142" r="4"/><circle cx="235" cy="130" r="4"/><circle cx="200" cy="150" r="4"/><circle cx="228" cy="152" r="4"/></g>
+        <g class="f-bad"><circle cx="110" cy="220" r="4"/><circle cx="300" cy="215" r="4"/><circle cx="320" cy="225" r="4"/><circle cx="90" cy="230" r="4"/></g>
+        <text x="210" y="198" class="t t-s t-c">緑 ＝ 中（数える）　赤 ＝ 外</text>
+        <text x="210" y="236" class="t t-s t-c t-bold">すくえた割合 ＝ 緑 ÷ 全部</text>
+      </svg>
+      <figcaption>図7-1　持ち上げ終わった時点の粒の位置を、カップを囲む箱で判定する。</figcaption>
+    </figure>
+    <div>
+      <p>粒の位置は <code>MPMObjectData.particle_pos_w</code>（ワールド座標）で読める <span class="badge b-doc">公式記載</span>。配列の形は当日 <code>print(pos.shape)</code> で確かめる <span class="badge b-check">要確認</span>。</p>
+      <div class="code"><pre># ⑤ が終わった時点で 1 回だけ実行
+media = env.unwrapped.scene["media"]           # ★ 名前は Pour に合わせる
+pos = media.data.particle_pos_w                 # 例: (num_envs, N, 3)
+print(pos.shape)
+
+cup_center = ...  # ★ カップのボディの位置（ワールド座標）
+half = torch.tensor([0.04, 0.04, 0.05], device=pos.device)  # ★ カップの大きさの半分
+
+inside = ((pos - cup_center).abs() &lt;= half).all(dim=-1)
+ratio = inside.float().mean(dim=-1)
+print(f"すくえた割合: {ratio.tolist()}  ({inside.sum().item()} 粒)")</pre></div>
+      <p>カップが水平に戻ってから測る。傾いたままだと箱の判定がずれる。</p>
+    </div>
+  </div>
+  <label class="check"><input type="checkbox" data-k="s7">すくえた割合（粒数）を notes.md に書いた</label>
+</section>
+
+<!-- ================= 8 ================= -->
+<section class="step" id="s8">
+  <h2><span class="num">8</span>録画と材質比較</h2>
+  <div class="step-meta"><span class="badge b-time">3:15–4:00</span>　材質比較は余力があれば</div>
+
+  <div class="sub"><div class="dot">1</div><div>
+    <p><b>録画はいちばん確実な方法で</b>：ビューアを OS の画面録画で撮る（Ubuntu なら <code>Ctrl+Alt+Shift+R</code>、または OBS）。<code>--video</code> は Kit（Isaac Sim）経由が前提なので今日は使わない。</p>
+    <p>撮った動画から、記事に貼る GIF を作る。</p>
+    <div class="code"><pre>ffmpeg -i media/scoop.mp4 -vf "fps=15,scale=720:-1:flags=lanczos" -loop 0 media/scoop.gif</pre></div>
+    <div class="tablewrap"><table>
+      <tr><th>撮るもの</th><th>長さ</th><th>記事での使いどころ</th></tr>
+      <tr><td>成功（①〜⑤ 通し）</td><td>5–10 秒</td><td>冒頭のアイキャッチ</td></tr>
+      <tr><td>失敗（すり抜け・爆発・こぼれ）</td><td>数秒ずつ</td><td>「ハマりどころ」の節</td></tr>
+      <tr><td>多数の環境が並んだ絵</td><td>数秒</td><td>GPU で並列に回せる話</td></tr>
+    </table></div>
+  </div></div>
+
+  <div class="sub"><div class="dot">2</div><div>
+    <p>材質を変えて比べる。<code>MPMParticleMaterialCfg</code> の <code>friction</code>（内部摩擦）を 3 段階に振るのが手軽 <span class="badge b-doc">公式記載</span>（値は公式チュートリアルの比較で使われているもの）。</p>
+    <figure>
+      <svg viewBox="0 0 900 200" role="img" aria-label="摩擦による違い">
+        <g transform="translate(20,10)">
+          <rect width="270" height="180" rx="12" class="f-panel s-muted"/>
+          <text x="135" y="28" class="t t-c t-bold mono">friction = 0.0</text>
+          <path d="M40 150 Q 135 140 230 150 L 230 160 L 40 160 Z" class="f-sand s-sand"/>
+          <text x="135" y="100" class="t t-s t-c">ほぼ液体。平らに広がり</text><text x="135" y="118" class="t t-s t-c">すくってもこぼれやすい</text>
+        </g>
+        <g transform="translate(315,10)">
+          <rect width="270" height="180" rx="12" class="f-ok-soft s-ok"/>
+          <text x="135" y="28" class="t t-c t-bold mono">friction = 0.68</text>
+          <path d="M60 160 Q 135 90 210 160 Z" class="f-sand s-sand"/>
+          <text x="135" y="62" class="t t-s t-c">チュートリアルの基準値</text><text x="135" y="80" class="t t-s t-c">砂らしく山になる</text>
+        </g>
+        <g transform="translate(610,10)">
+          <rect width="270" height="180" rx="12" class="f-panel s-muted"/>
+          <text x="135" y="28" class="t t-c t-bold mono">friction = 2.0</text>
+          <path d="M85 160 L 110 80 L 160 80 L 185 160 Z" class="f-sand s-sand"/>
+          <text x="135" y="62" class="t t-s t-c">崩れにくい塊</text>
+        </g>
+      </svg>
+      <figcaption>図8-1　摩擦による見え方の違い（予想のイメージ）。実際の結果を撮って、この図と差し替えるのが記事として一番おもしろい。</figcaption>
+    </figure>
+    <p>3 つとも同じ台本で流し、ステップ 7 の割合を表にする。他に振れる値：<code>young_modulus</code>（硬さ）、<code>yield_stress</code>（粘土っぽさ）、<code>viscosity</code>（粘り）。</p>
+  </div></div>
+  <label class="check"><input type="checkbox" data-k="s8">成功・失敗の動画を撮った（材質比較は任意）</label>
+</section>
+
+<!-- ================= 9 ================= -->
+<section class="step" id="s9">
+  <h2><span class="num">9</span>困ったとき</h2>
+  <div class="step-meta">公式の MPM チューニングガイドの順番：① 解像度 → ② 時間刻み・substeps → ③ 反復回数・許容誤差</div>
+  <div class="tablewrap"><table>
+    <tr><th>症状</th><th>最初に試すこと</th><th>次に試すこと</th></tr>
+    <tr><td>カップが砂をすり抜ける / 震える / 爆発する</td><td><code>NewtonCfg.num_substeps</code> を上げる、または <code>dt</code> を下げる</td><td>腕の動きを遅くする（PHASES の秒数を 2 倍に）</td></tr>
+    <tr><td>重い・遅い</td><td><code>voxel_size</code> を大きく（粗く）する。粒の数を減らす</td><td>トレイを小さく、<code>particles_per_cell</code> を下げる</td></tr>
+    <tr><td>毎ステップ反復の上限に達する</td><td><code>max_iterations</code> を上げる</td><td>物理的な見た目が良くなるときだけ <code>tolerance</code> を下げる</td></tr>
+    <tr><td>砂がカップを無視する（連成が効いていない）</td><td><code>CouplerProxyCfg</code> の <code>bodies</code> にカップのボディが入っているか</td><td><code>mode="lagged"</code> になっているか。各ソルバを単体で安定させてから組み合わせる</td></tr>
+    <tr><td>リセット後に砂の状態がおかしい</td><td><code>separate_worlds=True</code> と <code>reset_solver_state()</code> を確かめる</td><td>リセットを使わず 1 回だけ流す</td></tr>
+    <tr><td>voxel のエラー・ずれ</td><td>ソルバと粒の生成で <code>voxel_size</code> を同じ値にする</td><td>—</td></tr>
+    <tr><td>CUDA のエラー（ドライバ関係）</td><td>ドライバが 580.65.06 以上か</td><td><code>--device cuda:1</code> など別の GPU を指定する</td></tr>
+  </table></div>
+  <div class="callout c-warn"><strong>連成の制約（公式記載）</strong>proxy の連成は 2 つまでしかつなげない。Newton の接触センサは使えない。1 つの多関節体（articulation）は 1 つのソルバに収める。MPM 側は <code>project_outside_colliders</code> が使えない。</div>
+</section>
+
+<!-- ================= 10 ================= -->
+<section class="step" id="s10">
+  <h2><span class="num">10</span>逃げ道と、記事の素材</h2>
+  <figure>
+    <svg viewBox="0 0 900 250" role="img" aria-label="どこで止まってもよい記事の分岐">
+      <g>
+        <rect x="20" y="20" width="200" height="70" rx="10" class="f-ok-soft s-ok"/><text x="120" y="50" class="t t-c t-bold">6 まで行けた</text><text x="120" y="72" class="t t-s t-c">すくえた</text>
+        <rect x="240" y="20" width="200" height="70" rx="10" class="f-accent-soft s-accent"/><text x="340" y="50" class="t t-c t-bold">5 で止まった</text><text x="340" y="72" class="t t-s t-c">Pour は動いた</text>
+        <rect x="460" y="20" width="200" height="70" rx="10" class="f-warn-soft s-warn"/><text x="560" y="50" class="t t-c t-bold">4 で止まった</text><text x="560" y="72" class="t t-s t-c">作例だけ動いた</text>
+        <rect x="680" y="20" width="200" height="70" rx="10" class="f-bad-soft s-bad"/><text x="780" y="50" class="t t-c t-bold">4 も動かない</text><text x="780" y="72" class="t t-s t-c">MPM が動かない</text>
+      </g>
+      <g class="s-muted" stroke-width="2">
+        <line x1="120" y1="92" x2="120" y2="140" marker-end="url(#arrM)"/><line x1="340" y1="92" x2="340" y2="140" marker-end="url(#arrM)"/>
+        <line x1="560" y1="92" x2="560" y2="140" marker-end="url(#arrM)"/><line x1="780" y1="92" x2="780" y2="140" marker-end="url(#arrM)"/>
+      </g>
+      <g>
+        <rect x="20" y="145" width="200" height="90" rx="10" class="f-panel s-muted"/><text x="120" y="172" class="t t-s t-c t-bold">本命の記事</text><text x="120" y="194" class="t t-s t-c">Franka に砂を</text><text x="120" y="212" class="t t-s t-c">すくわせてみた</text>
+        <rect x="240" y="145" width="200" height="90" rx="10" class="f-panel s-muted"/><text x="340" y="172" class="t t-s t-c t-bold">Pour ＋ 材質比較</text><text x="340" y="194" class="t t-s t-c">Franka に砂を</text><text x="340" y="212" class="t t-s t-c">注がせてみた</text>
+        <rect x="460" y="145" width="200" height="90" rx="10" class="f-panel s-muted"/><text x="560" y="172" class="t t-s t-c t-bold">MPM 入門</text><text x="560" y="194" class="t t-s t-c">作例で材質を</text><text x="560" y="212" class="t t-s t-c">変えて比べる</text>
+        <rect x="680" y="145" width="200" height="90" rx="10" class="f-panel s-muted"/><text x="780" y="172" class="t t-s t-c t-bold">環境構築記</text><text x="780" y="194" class="t t-s t-c">3.0 × Newton の</text><text x="780" y="212" class="t t-s t-c">ハマりどころ</text>
+      </g>
+    </svg>
+    <figcaption>図10-1　どこで止まっても記事になる。どの記事でも「PhysX ではできない砂の計算」という軸は変わらない。</figcaption>
+  </figure>
+
+  <h3>記事の素材チェックリスト</h3>
+  <label class="check"><input type="checkbox" data-k="m1">環境：GPU 名、ドライバ、OS、Isaac Lab のタグ（v3.0.0）</label>
+  <label class="check"><input type="checkbox" data-k="m2">実行したコマンドをすべて（notes.md）</label>
+  <label class="check"><input type="checkbox" data-k="m3">スクリーンショット：Cartpole、two-way 作例、Pour のシーン</label>
+  <label class="check"><input type="checkbox" data-k="m4">動画：成功、失敗、多数の環境の並び</label>
+  <label class="check"><input type="checkbox" data-k="m5">数値：すくえた割合、FPS と環境数、材質ごとの比較</label>
+  <label class="check"><input type="checkbox" data-k="m6">詰まった箇所のエラーメッセージと、効いた対処</label>
+  <label class="check"><input type="checkbox" data-k="m7">scoop_agent.py を commit・push した</label>
+</section>
+
+<footer>
+  <p>出典（2026-11-30 時点で参照）：
+    <a href="https://isaac-sim.github.io/IsaacLab/v3.0.0/source/isaaclab/installation.html">Installation</a> /
+    <a href="https://isaac-sim.github.io/IsaacLab/v3.0.0/source/isaaclab/quickstart.html">Quickstart</a> /
+    <a href="https://isaac-sim.github.io/IsaacLab/v3.0.0/source/concepts/using_mpm.html">Using Implicit MPM</a> /
+    <a href="https://isaac-sim.github.io/IsaacLab/v3.0.0/source/how-to/mpm_tutorials.html">MPM tutorials</a> /
+    <a href="https://isaac-sim.github.io/IsaacLab/v3.0.0/source/how-to/solver_tuning_mpm.html">MPM solver tuning</a> /
+    <a href="https://isaac-sim.github.io/IsaacLab/v3.0.0/source/concepts/coupled_solvers.html">Coupled solvers</a> /
+    <a href="https://docs.nvidia.com/isaaclab/isaac-lab/migrating-to-3-0">Migrating to 3.0</a>
+  </p>
+  <p>チェックの状態はこのブラウザにだけ保存されます。</p>
+</footer>
+</main>
+</div>
+
+<script>
+(function(){
+  // copy buttons
+  document.querySelectorAll('.code').forEach(function(box){
+    var b=document.createElement('button'); b.type='button'; b.textContent='コピー';
+    b.addEventListener('click',function(){
+      var txt=box.querySelector('pre').innerText;
+      (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){b.textContent='コピーしました';setTimeout(function(){b.textContent='コピー'},1400)}).catch(function(){b.textContent='選択してコピーしてください'});
+    });
+    box.appendChild(b);
+  });
+  // checklist persistence
+  var KEY='scoop-manual-checks';
+  var state={};
+  try{state=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+  var boxes=document.querySelectorAll('.check input');
+  function update(){
+    var n=0; boxes.forEach(function(c){if(c.checked)n++});
+    document.getElementById('pcount').textContent=n;
+    document.getElementById('ptotal').textContent=boxes.length;
+    document.getElementById('pbar').style.width=(boxes.length?n/boxes.length*100:0)+'%';
+  }
+  boxes.forEach(function(c){
+    c.checked=!!state[c.dataset.k];
+    c.addEventListener('change',function(){state[c.dataset.k]=c.checked;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}update()});
+  });
+  update();
+  // theme toggle
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('scoop-theme'); if(t) root.dataset.theme=t;}catch(e){}
+  document.getElementById('themeBtn').addEventListener('click',function(){
+    var dark = root.dataset.theme ? root.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
+    try{localStorage.setItem('scoop-theme',root.dataset.theme)}catch(e){}
+  });
+})();
+</script>
+</body>
+</html>
