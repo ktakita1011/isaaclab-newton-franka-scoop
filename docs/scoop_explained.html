@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>砂すくいの仕組み</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f6f2; --panel:#ffffff; --ink:#1d1f23; --muted:#5f6670; --line:#d9d6cd;
+  --accent:#2f6fdb; --accent-soft:#e3ecfb; --ok:#1f8a5b; --ok-soft:#e1f3ea;
+  --warn:#b8650a; --warn-soft:#fbeedd; --bad:#c23b3b; --bad-soft:#f9e3e3;
+  --sand:#d9b26a; --sand-dark:#b88a3e; --robot:#e8e8ea; --robot-edge:#8a8f98;
+  --term-bg:#16181d; --term-ink:#d7dae0; --term-dim:#8b93a1; --term-green:#7fd18b; --term-yellow:#e5c07b; --term-blue:#7aa2f7;
+  --viewer-bg:#2a2e36; --viewer-grid:#3c424d;
+  --code-bg:#f0eee8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15171b; --panel:#1d2026; --ink:#e7e8ea; --muted:#9aa1ab; --line:#30343c;
+    --accent:#6b9cf0; --accent-soft:#1d2a40; --ok:#4cc38a; --ok-soft:#173226;
+    --warn:#e3a14f; --warn-soft:#3a2a15; --bad:#ef7676; --bad-soft:#3d1d1d;
+    --sand:#c9a45f; --sand-dark:#a37a35; --robot:#c9ccd2; --robot-edge:#6d727b;
+    --code-bg:#24272e;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15171b; --panel:#1d2026; --ink:#e7e8ea; --muted:#9aa1ab; --line:#30343c;
+  --accent:#6b9cf0; --accent-soft:#1d2a40; --ok:#4cc38a; --ok-soft:#173226;
+  --warn:#e3a14f; --warn-soft:#3a2a15; --bad:#ef7676; --bad-soft:#3d1d1d;
+  --sand:#c9a45f; --sand-dark:#a37a35; --robot:#c9ccd2; --robot-edge:#6d727b;
+  --code-bg:#24272e;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,sans-serif;line-height:1.75;font-size:16px}
+a{color:var(--accent)}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:40px;max-width:1180px;margin:0 auto;padding:32px 24px 80px}
+nav.toc{position:sticky;top:24px;align-self:start;font-size:14px;max-height:calc(100vh - 48px);overflow:auto}
+nav.toc .title{font-weight:700;margin-bottom:8px}
+nav.toc ol{list-style:none;padding:0;margin:0}
+nav.toc li a{display:block;padding:5px 10px;border-left:2px solid var(--line);color:var(--muted);text-decoration:none}
+nav.toc li a:hover{color:var(--ink);border-color:var(--accent)}
+nav.toc .progress{margin-top:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+nav.toc .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px}
+nav.toc .bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .2s}
+main{min-width:0}
+header.hero{margin-bottom:28px}
+header.hero h1{font-size:30px;line-height:1.35;margin:0 0 8px}
+header.hero p{color:var(--muted);margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;font-size:13px}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;vertical-align:middle;white-space:nowrap}
+.b-doc{background:var(--ok-soft);color:var(--ok)}
+.b-check{background:var(--warn-soft);color:var(--warn)}
+.b-time{background:var(--accent-soft);color:var(--accent)}
+section.step{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 28px;margin:0 0 26px}
+section.step > h2{display:flex;align-items:center;gap:12px;margin:0 0 6px;font-size:22px;line-height:1.4}
+.num{flex:none;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;font-size:17px}
+.step-meta{color:var(--muted);font-size:14px;margin-bottom:14px}
+h3{font-size:17px;margin:24px 0 8px}
+.sub{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;margin:18px 0}
+.sub .dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--accent);color:var(--accent);font-size:12px;font-weight:700;display:grid;place-items:center;margin-top:3px}
+.sub > div > p:first-child{margin-top:0}
+.code{position:relative;margin:10px 0}
+.code pre{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:34px 14px 12px;overflow-x:auto;font-size:13.5px;line-height:1.6;margin:0}
+.code button{position:absolute;top:6px;right:6px;font:12px "Noto Sans JP",sans-serif;padding:3px 10px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.code button:hover{color:var(--ink)}
+p code, li code, td code{background:var(--code-bg);padding:1px 5px;border-radius:4px;font-size:.9em}
+figure{margin:18px 0;padding:0}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:var(--muted);margin-top:8px}
+.mock-note{font-size:12px;color:var(--warn)}
+.callout{border-radius:10px;padding:12px 16px;margin:14px 0;font-size:15px}
+.callout strong{display:block;margin-bottom:2px}
+.c-ok{background:var(--ok-soft);border-left:4px solid var(--ok)}
+.c-warn{background:var(--warn-soft);border-left:4px solid var(--warn)}
+.c-bad{background:var(--bad-soft);border-left:4px solid var(--bad)}
+.c-info{background:var(--accent-soft);border-left:4px solid var(--accent)}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--code-bg)}
+.tablewrap{overflow-x:auto}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px dashed var(--line);border-radius:8px;margin:12px 0;font-size:15px}
+.check input{width:18px;height:18px;margin-top:4px;accent-color:var(--ok);flex:none}
+.shot{border:2px dashed var(--line);border-radius:10px;padding:16px;text-align:center;color:var(--muted);font-size:13px;margin:12px 0}
+/* terminal mock */
+.term{border-radius:10px;overflow:hidden;border:1px solid #0006;margin:12px 0;box-shadow:0 2px 10px #0002}
+.term .bar{background:#2b2f37;padding:7px 12px;display:flex;gap:6px;align-items:center;font-size:12px;color:#a9b0bb}
+.term .bar i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.term .bar span{margin-left:8px}
+.term pre{margin:0;background:var(--term-bg);color:var(--term-ink);padding:12px 14px;font-size:12.5px;line-height:1.55;overflow-x:auto}
+.t-dim{color:var(--term-dim)} .t-g{color:var(--term-green)} .t-y{color:var(--term-yellow)} .t-b{color:var(--term-blue)}
+.t-hl{background:#e5c07b33;outline:1px solid var(--term-yellow);border-radius:2px}
+/* svg classes */
+.s-ink{stroke:var(--ink);fill:none}
+.s-muted{stroke:var(--muted);fill:none}
+.f-panel{fill:var(--panel)} .f-bg{fill:var(--bg)} .f-code{fill:var(--code-bg)}
+.f-accent{fill:var(--accent)} .f-accent-soft{fill:var(--accent-soft)} .s-accent{stroke:var(--accent)}
+.f-ok-soft{fill:var(--ok-soft)} .s-ok{stroke:var(--ok)} .f-ok{fill:var(--ok)}
+.f-warn-soft{fill:var(--warn-soft)} .s-warn{stroke:var(--warn)} .f-warn{fill:var(--warn)}
+.f-bad-soft{fill:var(--bad-soft)} .s-bad{stroke:var(--bad)} .f-bad{fill:var(--bad)}
+.f-sand{fill:var(--sand)} .s-sand{stroke:var(--sand-dark)}
+.f-robot{fill:var(--robot)} .s-robot{stroke:var(--robot-edge)}
+.t{fill:var(--ink);font-family:"Noto Sans JP",sans-serif;font-size:13px}
+.t-s{font-size:11px} .t-m{fill:var(--muted)} .t-bold{font-weight:700}
+.t-c{text-anchor:middle} .t-w{fill:#fff}
+.mono{font-family:"JetBrains Mono",monospace}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+footer{color:var(--muted);font-size:13px;margin-top:30px}
+.theme-btn{float:right;font:13px "Noto Sans JP",sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:8px;padding:4px 10px;cursor:pointer}
+@media (max-width: 900px){
+  .layout{grid-template-columns:1fr;padding:20px 16px 60px;gap:16px}
+  nav.toc{position:static;max-height:none}
+  section.step{padding:20px 16px}
+  .grid2{grid-template-columns:1fr}
+  header.hero h1{font-size:24px}
+}
+
+.poses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+figure.pose{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px}
+@media (max-width:700px){.poses{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc">
+  <div class="title">目次</div>
+  <ol>
+    <li><a href="#s0">0. ひとことで</a></li>
+    <li><a href="#s1">1. 公式 Pour から変えたこと</a></li>
+    <li><a href="#s2">2. 軌跡（台本）のつくり方</a></li>
+    <li><a href="#s3">3. カップの目標 → 手の目標</a></li>
+    <li><a href="#s4">4. IK の解き方</a></li>
+    <li><a href="#s5">5. 試行錯誤の記録</a></li>
+    <li><a href="#s6">6. 結果と限界</a></li>
+    <li><a href="#s7">7. 調整のしかた</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">表示切替</button>
+  <h1>Franka に砂をすくわせた仕組み<br>— 軌跡と IK の解説</h1>
+  <p>2026-12-01 の作業で実装した <code>scoop_agent.py</code> と <code>scoop/</code> の中身を、順番に説明します。数式は出てきますが、言葉でも説明しています。</p>
+</header>
+
+<!-- ================= 0 ================= -->
+<section class="step" id="s0">
+  <h2><span class="num">0</span>ひとことで</h2>
+  <p>学習はしていません。<b>人が書いた台本</b>（何秒後に、カップの口をどこに置き、どれだけ傾けるか）を、毎フレーム「手の目標の位置と向き」に変換し、<b>IK（逆運動学）</b>で関節の角度に直して腕を動かしています。砂は MPM という粒の計算で動き、カップに当たってすくわれます。</p>
+  <figure>
+    <svg viewBox="0 0 900 250" role="img" aria-label="全体の流れ">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-accent"/></marker></defs>
+      <g>
+        <rect x="10" y="20" width="150" height="80" rx="10" class="f-warn-soft s-warn" stroke-width="1.5"/>
+        <text x="85" y="52" class="t t-c t-bold">① 台本</text>
+        <text x="85" y="76" class="t t-s t-c">SCRIPT（8 行の表）</text>
+
+        <rect x="190" y="20" width="150" height="80" rx="10" class="f-panel s-muted" stroke-width="1.5"/>
+        <text x="265" y="52" class="t t-c t-bold">② カップの目標</text>
+        <text x="265" y="76" class="t t-s t-c">口の位置＋傾き</text>
+
+        <rect x="370" y="20" width="150" height="80" rx="10" class="f-panel s-muted" stroke-width="1.5"/>
+        <text x="445" y="52" class="t t-c t-bold">③ 手の目標</text>
+        <text x="445" y="76" class="t t-s t-c">位置 3 ＋ 向き 4</text>
+
+        <rect x="550" y="20" width="150" height="80" rx="10" class="f-accent-soft s-accent" stroke-width="1.5"/>
+        <text x="625" y="52" class="t t-c t-bold">④ IK</text>
+        <text x="625" y="76" class="t t-s t-c">差分 IK（DLS）</text>
+
+        <rect x="730" y="20" width="160" height="80" rx="10" class="f-panel s-muted" stroke-width="1.5"/>
+        <text x="810" y="52" class="t t-c t-bold">⑤ 関節の目標</text>
+        <text x="810" y="76" class="t t-s t-c">7 本の角度</text>
+
+        <line x1="160" y1="60" x2="186" y2="60" class="s-accent" stroke-width="2" marker-end="url(#ar)"/>
+        <line x1="340" y1="60" x2="366" y2="60" class="s-accent" stroke-width="2" marker-end="url(#ar)"/>
+        <line x1="520" y1="60" x2="546" y2="60" class="s-accent" stroke-width="2" marker-end="url(#ar)"/>
+        <line x1="700" y1="60" x2="726" y2="60" class="s-accent" stroke-width="2" marker-end="url(#ar)"/>
+
+        <rect x="550" y="150" width="340" height="86" rx="10" class="f-ok-soft s-ok" stroke-width="1.5"/>
+        <text x="720" y="178" class="t t-c t-bold">⑥ 物理シミュレーション（Newton）</text>
+        <text x="720" y="202" class="t t-s t-c">腕：MJWarp（関節の PD 制御で目標角度へ）</text>
+        <text x="720" y="222" class="t t-s t-c">砂：Implicit MPM（カップと桶の壁に当たる）</text>
+        <line x1="810" y1="100" x2="810" y2="146" class="s-accent" stroke-width="2" marker-end="url(#ar)"/>
+
+        <path d="M550,193 C 300,193 300,193 270,104" fill="none" class="s-muted" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+        <text x="300" y="214" class="t t-s t-m">今の手の位置・関節角・ヤコビアンを ④ に返す</text>
+        <text x="20" y="140" class="t t-s t-m">①〜③：scoop_agent.py（毎ステップ 1/30 秒）</text>
+        <text x="20" y="160" class="t t-s t-m">④：Isaac Lab の DifferentialInverseKinematicsAction</text>
+      </g>
+    </svg>
+    <figcaption>図0-1　1 ステップ（1/30 秒）ごとに、①〜⑤ を計算し直す。④ は毎回「今の姿勢」から少しだけ目標に近づける。</figcaption>
+  </figure>
+</section>
+
+<!-- ================= 1 ================= -->
+<section class="step" id="s1">
+  <h2><span class="num">1</span>公式 Pour から変えたこと</h2>
+  <div class="step-meta">公式のファイルは 1 行も変えていない。<b>継承</b>して、ちがう所だけ上書きした</div>
+  <div class="tablewrap"><table>
+    <tr><th>#</th><th>変えたこと</th><th>なぜ</th><th>どこ</th></tr>
+    <tr><td>1</td><td>砂を<b>カップの中 → 桶の中</b>に作る（4761 粒、表面は桶の底から約 5 cm）</td><td>すくうには、砂が桶に溜まっていないといけない。公式の 468 粒では、桶の底に 1 層しか積もらない</td><td><code>scoop_env_cfg.py</code> 変更 1</td></tr>
+    <tr><td>2</td><td>リセットのたびに、砂を<b>桶の中へ置き直す</b></td><td>公式は、リセットのたびに砂をカップへ詰め直す</td><td><code>scoop_env.py</code> A</td></tr>
+    <tr><td>3</td><td>腕の指令を<b>関節の差分 → 手の位置と向き（IK）</b>にする</td><td>「カップをここに」と書きたい。関節の角度では書きにくい</td><td><code>scoop_env_cfg.py</code> 変更 2</td></tr>
+    <tr><td>4</td><td>「注げた」「こぼれた」で<b>終わらない</b>ようにする</td><td>最初から砂が桶にあるので、公式の判定だと即「成功」で終わる</td><td><code>scoop_env_cfg.py</code> 変更 3</td></tr>
+    <tr><td>5</td><td>始まりを<b>「カップを立てて持ち上げた場面」に固定</b></td><td>公式は 2 万通りの場面からランダム。調整するには毎回同じがよい</td><td><code>scoop_env.py</code> C</td></tr>
+    <tr><td>6</td><td>桶の「ロボット用の当たり判定（中の詰まった箱）」を<b>机の下へどける</b></td><td>このままだと、カップを桶の中に入れられない</td><td><code>scoop_env.py</code> B</td></tr>
+    <tr><td>7</td><td>カップを<b>手にくっつける</b>（kinematic にして毎ステップ置き直す）</td><td>指でつまむだけだと、すくう途中でカップが回って落ちた（<a href="#s5">5 章</a>）</td><td><code>scoop_env.py</code> D</td></tr>
+  </table></div>
+  <div class="callout c-info"><strong>「継承して上書き」とは</strong>公式のクラス <code>FrankaPourEnv</code> を親にして、子クラス <code>ScoopEnv</code> を作った。子でメソッドを同じ名前で書くと、そちらが使われる。中で <code>super().メソッド()</code> を呼べば、親の処理をそのまま使ったうえで、足りない所だけ足せる。</div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="step" id="s2">
+  <h2><span class="num">2</span>軌跡（台本）のつくり方</h2>
+  <div class="step-meta"><code>scoop_agent.py</code> の <code>SCRIPT</code> と <code>ScoopScript._pose_of()</code></div>
+
+  <h3>2-1. 台本は「カップの口」で書く</h3>
+  <p>手の位置で台本を書くと、掴み方がちがうたびに書き直しになります。そこで、すくう道具そのもの、つまり<b>カップの口（ふちの中心）の位置</b>と<b>カップの傾き</b>で書きました。手の目標は、あとで計算で出します（<a href="#s3">3 章</a>）。</p>
+  <p>1 行は 4 つの数字です。</p>
+  <div class="tablewrap"><table>
+    <tr><th>項目</th><th>意味</th><th>基準</th></tr>
+    <tr><td>秒数</td><td>前のポーズから、このポーズまでにかける時間</td><td>—</td></tr>
+    <tr><td>横 [m]</td><td>桶の中心から、カップの口までの水平の距離</td><td>＋ は手のある側。向きは掴み方から自動で決める（下の 2-3）</td></tr>
+    <tr><td>高さ [m]</td><td>砂の表面から、カップの口までの高さ。マイナスは砂の中</td><td>砂の表面 ＝ 粒の高さの上位 1 割（実測 0.058 m）</td></tr>
+    <tr><td>傾き [度]</td><td>0 で口が真上、90 で真横、90 より大きいと口が下向き</td><td>口を「−横」の向きへ倒す</td></tr>
+  </table></div>
+
+  <div class="code"><pre>SCRIPT = [
+    # 秒数, 横,    高さ,    傾き,  説明
+    (3.0,  0.00,  0.20,     0, "立てたまま、桶の上へ"),
+    (3.0, -0.02,  0.10,   150, "口を下に向けて、桶の上で構える"),
+    (3.0, -0.02, -0.005,  150, "口を砂に差しこむ"),
+    (3.0, -0.07, -0.005,  100, "砂の中を押し進む（すくう）"),
+    (2.0, -0.06,  0.015,   80, "砂の中でカップを起こす"),
+    (2.0, -0.04,  0.10,    30, "起こしながら上げる"),
+    (3.0,  0.00,  0.20,     0, "まっすぐ持ち上げる"),
+    (3.0,  0.00,  0.20,     0, "止まって、すくえた量を数える"),
+]</pre></div>
+
+  <h3>2-2. 7 つのポーズを横から見ると</h3>
+  <div class="poses">
+<figure class="pose"><svg viewBox="0 0 297 386" role="img" aria-label="ポーズ1"><line x1="0.0" y1="291.0" x2="297.0" y2="291.0" class="s-muted" stroke-width="1.5"/>
+<polygon points="54.0,282.9 180.0,282.9 180.0,238.8 54.0,238.8" class="f-sand" opacity=".85"/>
+<polygon points="45.9,224.4 45.9,291.0 188.1,291.0 188.1,224.4 180.0,224.4 180.0,282.9 54.0,282.9 54.0,224.4" class="f-code s-muted" stroke-width="1"/>
+<polyline points="142.2,58.8 142.2,165.9 91.8,165.9 91.8,58.8" fill="none" class="s-accent" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="117.0" cy="58.8" r="4" class="f-bad"/>
+<text x="148.5" y="18" class="t t-c t-bold">1. 立てたまま桶の上へ</text>
+<text x="148.5" y="376.0" class="t t-s t-c t-m">横 +0.00 / 高さ +0.200 / 0°</text></svg></figure>
+<figure class="pose"><svg viewBox="0 0 297 386" role="img" aria-label="ポーズ2"><line x1="0.0" y1="291.0" x2="297.0" y2="291.0" class="s-muted" stroke-width="1.5"/>
+<polygon points="54.0,282.9 180.0,282.9 180.0,238.8 54.0,238.8" class="f-sand" opacity=".85"/>
+<polygon points="45.9,224.4 45.9,291.0 188.1,291.0 188.1,224.4 180.0,224.4 180.0,282.9 54.0,282.9 54.0,224.4" class="f-code s-muted" stroke-width="1"/>
+<polyline points="77.2,136.2 130.7,43.4 174.4,68.6 120.8,161.4" fill="none" class="s-accent" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="99.0" cy="148.8" r="4" class="f-bad"/>
+<text x="148.5" y="18" class="t t-c t-bold">2. 口を下に向けて構える</text>
+<text x="148.5" y="376.0" class="t t-s t-c t-m">横 -0.02 / 高さ +0.100 / 150°</text></svg></figure>
+<figure class="pose"><svg viewBox="0 0 297 386" role="img" aria-label="ポーズ3"><line x1="0.0" y1="291.0" x2="297.0" y2="291.0" class="s-muted" stroke-width="1.5"/>
+<polygon points="54.0,282.9 180.0,282.9 180.0,238.8 54.0,238.8" class="f-sand" opacity=".85"/>
+<polygon points="45.9,224.4 45.9,291.0 188.1,291.0 188.1,224.4 180.0,224.4 180.0,282.9 54.0,282.9 54.0,224.4" class="f-code s-muted" stroke-width="1"/>
+<polyline points="77.2,230.7 130.7,137.9 174.4,163.1 120.8,255.9" fill="none" class="s-accent" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="99.0" cy="243.3" r="4" class="f-bad"/>
+<text x="148.5" y="18" class="t t-c t-bold">3. 砂に差しこむ</text>
+<text x="148.5" y="376.0" class="t t-s t-c t-m">横 -0.02 / 高さ -0.005 / 150°</text></svg></figure>
+<figure class="pose"><svg viewBox="0 0 297 386" role="img" aria-label="ポーズ4"><line x1="0.0" y1="291.0" x2="297.0" y2="291.0" class="s-muted" stroke-width="1.5"/>
+<polygon points="54.0,282.9 180.0,282.9 180.0,238.8 54.0,238.8" class="f-sand" opacity=".85"/>
+<polygon points="45.9,224.4 45.9,291.0 188.1,291.0 188.1,224.4 180.0,224.4 180.0,282.9 54.0,282.9 54.0,224.4" class="f-code s-muted" stroke-width="1"/>
+<polyline points="49.6,218.5 155.1,199.9 163.8,249.5 58.4,268.1" fill="none" class="s-accent" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="54.0" cy="243.3" r="4" class="f-bad"/>
+<text x="148.5" y="18" class="t t-c t-bold">4. 押し進む</text>
+<text x="148.5" y="376.0" class="t t-s t-c t-m">横 -0.07 / 高さ -0.005 / 100°</text></svg></figure>
+<figure class="pose"><svg viewBox="0 0 297 386" role="img" aria-label="ポーズ5"><line x1="0.0" y1="291.0" x2="297.0" y2="291.0" class="s-muted" stroke-width="1.5"/>
+<polygon points="54.0,282.9 180.0,282.9 180.0,238.8 54.0,238.8" class="f-sand" opacity=".85"/>
+<polygon points="45.9,224.4 45.9,291.0 188.1,291.0 188.1,224.4 180.0,224.4 180.0,282.9 54.0,282.9 54.0,224.4" class="f-code s-muted" stroke-width="1"/>
+<polyline points="67.4,200.5 172.8,219.1 164.1,268.7 58.6,250.1" fill="none" class="s-accent" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="63.0" cy="225.3" r="4" class="f-bad"/>
+<text x="148.5" y="18" class="t t-c t-bold">5. 砂の中で起こす</text>
+<text x="148.5" y="376.0" class="t t-s t-c t-m">横 -0.06 / 高さ +0.015 / 80°</text></svg></figure>
+<figure class="pose"><svg viewBox="0 0 297 386" role="img" aria-label="ポーズ6"><line x1="0.0" y1="291.0" x2="297.0" y2="291.0" class="s-muted" stroke-width="1.5"/>
+<polygon points="54.0,282.9 180.0,282.9 180.0,238.8 54.0,238.8" class="f-sand" opacity=".85"/>
+<polygon points="45.9,224.4 45.9,291.0 188.1,291.0 188.1,224.4 180.0,224.4 180.0,282.9 54.0,282.9 54.0,224.4" class="f-code s-muted" stroke-width="1"/>
+<polyline points="102.8,136.2 156.4,229.0 112.7,254.2 59.2,161.4" fill="none" class="s-accent" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="81.0" cy="148.8" r="4" class="f-bad"/>
+<text x="148.5" y="18" class="t t-c t-bold">6. 起こしながら上げる</text>
+<text x="148.5" y="376.0" class="t t-s t-c t-m">横 -0.04 / 高さ +0.100 / 30°</text></svg></figure>
+<figure class="pose"><svg viewBox="0 0 297 386" role="img" aria-label="ポーズ7"><line x1="0.0" y1="291.0" x2="297.0" y2="291.0" class="s-muted" stroke-width="1.5"/>
+<polygon points="54.0,282.9 180.0,282.9 180.0,238.8 54.0,238.8" class="f-sand" opacity=".85"/>
+<polygon points="45.9,224.4 45.9,291.0 188.1,291.0 188.1,224.4 180.0,224.4 180.0,282.9 54.0,282.9 54.0,224.4" class="f-code s-muted" stroke-width="1"/>
+<polyline points="142.2,58.8 142.2,165.9 91.8,165.9 91.8,58.8" fill="none" class="s-accent" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="117.0" cy="58.8" r="4" class="f-bad"/>
+<text x="148.5" y="18" class="t t-c t-bold">7. 持ち上げる</text>
+<text x="148.5" y="376.0" class="t t-s t-c t-m">横 +0.00 / 高さ +0.200 / 0°</text></svg></figure>
+
+  </div>
+  <figcaption>図2-1　台本の各ポーズを、「横」の向きを左右にとって横から見た図（寸法は実際の値）。青がカップ（下端が底、開いている側が口）、赤い点が口の中心、茶色が砂、灰色が桶。右が「＋横」（手のある側）。どのポーズでも、カップは桶の壁・底や机を突き抜けない（2-6）。</figcaption>
+
+  <h3>2-3. 「横」の向きは掴み方から決める</h3>
+  <p>最初は「奥から手前へ」と決め打ちしましたが、手首の関節が限界に当たって、カップが手の中でずれました。そこで、<b>コップの水を注ぐときと同じ向き</b>にしました。カップを横から挟んでいるので、口を「手から見てカップの向こう側」へ倒すと、手がカップの上に来て、腕に無理がありません。</p>
+  <div class="code"><pre># カップを立てたときの手の向きを計算し、手の「指の向き」の逆を水平にしたもの ＝ 横
+hand_upright_quat = cup_upright_quat * inv(cup_in_hand_quat)
+cup_to_hand = -(hand_upright_quat で z 軸を回したもの)   # 指は手からカップへ向いている
+side = 水平成分だけにして、長さ 1 にする</pre></div>
+
+  <h3>2-4. 台本の 1 行 → カップの目標（位置と向き）</h3>
+  <p><code>_pose_of(row)</code> がこの計算をしています。</p>
+  <ul>
+    <li><b>口の位置</b>：<code>mouth = 桶の中心(xy) ＋ 横 × side</code>、<code>mouth.z = 砂の表面 ＋ 高さ</code></li>
+    <li><b>カップの向き</b>：まず「立てた向き」<code>q_up</code> を用意し、それを水平な軸のまわりに「傾き」だけ回す。軸は <code>(side.y, −side.x, 0)</code>。これは「上向き × (−横)」の外積で、この軸で回すと口が −横 の向きへ倒れる。
+      <div class="code"><pre>q_cup = quat_from_angle_axis(傾き, 軸) * q_up</pre></div></li>
+  </ul>
+  <div class="callout c-info"><strong>「立てた向き」q_up のつくり方</strong>始まりの場面のカップは、ほぼ真上を向いているが少しずれている。そこで、カップの今の「上向き」を真上に合わせる最小の回転をかけて、<code>q_up</code> にした（<code>_make_upright()</code>）。カップの軸まわりのねじれ（どちら向きに持っているか）は、そのまま残る。</div>
+
+  <h3>2-5. ポーズとポーズのあいだをなめらかにつなぐ</h3>
+  <p>毎ステップ、今が台本の何行目で、その行の何割まで進んだか（<code>progress</code>：0〜1）を計算し、次の 2 つでつなぎます。</p>
+  <div class="grid2">
+    <div class="callout c-ok"><strong>位置：smoothstep で直線補間</strong><code>s = 3p² − 2p³</code>（p = progress）<br><code>mouth = mouth₀ + (mouth₁ − mouth₀) × s</code><br>ゆっくり動き出して、ゆっくり止まる。急に動くと、腕も砂も暴れる。</div>
+    <div class="callout c-ok"><strong>向き：slerp（球面線形補間）</strong><code>q = slerp(q₀, q₁, s)</code><br>四元数を直線でつなぐと、途中で向きがおかしくなる。slerp は、2 つの向きのあいだを最短の回転でなめらかにつなぐ。</div>
+  </div>
+  <figure>
+    <svg viewBox="0 0 900 190" role="img" aria-label="smoothstepのグラフ">
+      <rect x="60" y="20" width="300" height="150" class="f-code s-muted"/>
+      <path d="M60,170 L360,20" class="s-muted" stroke-dasharray="5 4" fill="none" stroke-width="1.5"/>
+      <path d="M60,170 C 160,170 260,20 360,20" class="s-accent" fill="none" stroke-width="3"/>
+      <text x="210" y="188" class="t t-s t-c t-m">progress p（0 → 1）</text>
+      <text x="40" y="100" class="t t-s t-c t-m" transform="rotate(-90 40 100)">s</text>
+      <text x="380" y="160" class="t t-s t-m">点線：ふつうの直線補間（比較用）</text>
+      <text x="380" y="40" class="t t-bold">青：smoothstep s = 3p² − 2p³</text>
+      <text x="380" y="66" class="t t-s">・始めと終わりで傾きが 0（速さが 0）</text>
+      <text x="380" y="88" class="t t-s">・行と行のつなぎ目で、速さが急に変わらない</text>
+      <text x="380" y="110" class="t t-s">・1 行目だけは「始まりの場面のカップ」から出発する</text>
+      <text x="380" y="132" class="t t-s">・各行の出発点 ＝ 前の行の到着点</text>
+    </svg>
+    <figcaption>図2-2　位置と向きは同じ s でつなぐので、移動と傾きが同時に始まり、同時に終わる。</figcaption>
+  </figure>
+
+  <h3>2-6. 突き抜けないように台本を選ぶ</h3>
+  <p>カップは手にくっつけてある（<a href="#s5">5 章</a>）ので、桶の壁や机にぶつかっても止まりません。台本の数字しだいで、カップが壁や底をすり抜けてしまいます。最初の台本では、カップを起こすときに底が机の下まで突き抜け、倒したときに胴が桶の壁を通り抜けていました。</p>
+  <p>そこで、<code>check_script.py</code> を作りました。横から見た図の上で、台本どおりに動くカップの輪郭の点が「壁の中」「底より下」「机より下」に入らないかを、数秒で調べます。突き抜けない台本の中から、シミュレーションで<b>いちばん多くすくえたもの</b>を選びました。</p>
+  <div class="tablewrap"><table>
+    <tr><th>形の制約</th><th>台本での工夫</th></tr>
+    <tr><td>カップの長さ 12 cm に対して、桶の内側は 14 cm しかない</td><td>口を下に向けて（150°）胴を立てたまま差しこむ。胴が桶の縁より上に出るので、壁に当たらない</td></tr>
+    <tr><td>カップを起こすと、底が下へ振れる</td><td>口を「−横」の壁ぎわ（−6〜−7 cm）まで寄せてから起こす。底が桶の内側に収まる</td></tr>
+    <tr><td>砂が浅いと、砂の中で起こせない（底が桶の底に当たる）</td><td>砂を 0.7 → 0.85 に増やした（表面が底から約 5 cm）</td></tr>
+  </table></div>
+  <div class="code"><pre>python3 check_script.py        # Isaac Lab は要らない。台本を変えたら毎回これを流す
+OK: カップは桶の壁・底や机を突き抜けません。</pre></div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="step" id="s3">
+  <h2><span class="num">3</span>カップの目標 → 手の目標</h2>
+  <div class="step-meta"><code>ScoopScript._measure_start()</code> と <code>__call__()</code></div>
+  <p>IK に渡せるのは「<b>手（panda_hand）</b>の位置と向き」です。カップの目標から手の目標を出すために、最初に 1 回だけ<b>掴み方</b>（手から見たカップの位置と向き）を測っておきます。</p>
+
+  <h3>3-1. 掴み方を測る（リセット直後に 1 回）</h3>
+  <div class="code"><pre># H = 手の位置 p_H と向き q_H、C = カップ（底の中心）の位置 p_C と向き q_C
+cup_in_hand_pos  = q_H⁻¹ で (p_C − p_H) を回したもの     # 手から見たカップの位置
+cup_in_hand_quat = q_H⁻¹ * q_C                         # 手から見たカップの向き</pre></div>
+  <p>測った値（始まりの場面 11904 番）では、カップの底の中心は、手から見て<b>指先の方向に 10.6 cm</b>（2 本の指で挟んでいる所）、そこから<b>カップの軸に沿って 8.5 cm 下</b>にありました。つまり、カップの底から 8.5 cm ほどの高さ（口に近い所）を、横から挟んでいます。</p>
+
+  <h3>3-2. 毎ステップ、3 段で逆算する</h3>
+  <figure>
+    <svg viewBox="0 0 900 200" role="img" aria-label="座標の逆算">
+      <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-accent"/></marker></defs>
+      <rect x="10" y="30" width="250" height="120" rx="10" class="f-panel s-muted"/>
+      <text x="135" y="58" class="t t-c t-bold">ⓐ 口の位置・カップの向き</text>
+      <text x="135" y="84" class="t t-s t-c">台本から（2 章）</text>
+      <text x="135" y="108" class="t t-s t-c mono">mouth, q_cup</text>
+
+      <rect x="325" y="30" width="250" height="120" rx="10" class="f-panel s-muted"/>
+      <text x="450" y="58" class="t t-c t-bold">ⓑ カップの底の位置</text>
+      <text x="450" y="84" class="t t-s t-c">口から、カップの軸に沿って</text>
+      <text x="450" y="102" class="t t-s t-c">11.9 cm 戻る</text>
+      <text x="450" y="128" class="t t-s t-c mono">p_C = mouth − q_cup·(0,0,0.119)</text>
+
+      <rect x="640" y="30" width="250" height="120" rx="10" class="f-accent-soft s-accent"/>
+      <text x="765" y="58" class="t t-c t-bold">ⓒ 手の位置と向き</text>
+      <text x="765" y="84" class="t t-s t-c mono">q_H = q_cup · cup_in_hand_quat⁻¹</text>
+      <text x="765" y="108" class="t t-s t-c mono">p_H = p_C − q_H·cup_in_hand_pos</text>
+      <text x="765" y="132" class="t t-s t-c">掴み方を「逆向き」にたどる</text>
+
+      <line x1="260" y1="90" x2="320" y2="90" class="s-accent" stroke-width="2" marker-end="url(#ar2)"/>
+      <line x1="575" y1="90" x2="635" y2="90" class="s-accent" stroke-width="2" marker-end="url(#ar2)"/>
+      <text x="450" y="185" class="t t-s t-c t-m">「q·v」は「ベクトル v を向き q で回したもの」。座標の原点はロボットの根元（env 原点。回転なし）</text>
+    </svg>
+    <figcaption>図3-1　カップの口 → カップの底 → 手、と順に逆算する。掴み方さえ測れば、どんな持ち方でも同じ台本が使える。</figcaption>
+  </figure>
+
+  <h3>3-3. 環境に送る指令（8 個の数字）</h3>
+  <div class="code"><pre>action = [ p_H.x, p_H.y, p_H.z,  q_H.x, q_H.y, q_H.z, q_H.w,  gripper(−1) ]
+#          ── 手の位置 ──────  ─── 手の向き（四元数 xyzw）────  指を閉じる</pre></div>
+  <div class="callout c-warn"><strong>四元数の並びに注意</strong>Isaac Lab 3.0 は <b>(x, y, z, w)</b> の順（単位回転が <code>(0,0,0,1)</code>）。2.x 系や他のライブラリの (w, x, y, z) と混ぜると、向きがめちゃくちゃになる。</div>
+</section>
+
+<!-- ================= 4 ================= -->
+<section class="step" id="s4">
+  <h2><span class="num">4</span>IK の解き方</h2>
+  <div class="step-meta">Isaac Lab の <code>DifferentialInverseKinematicsAction</code> ＋ <code>DifferentialIKController</code>（設定は <code>scoop_env_cfg.py</code> 変更 2）</div>
+
+  <h3>4-1. IK とは</h3>
+  <p><b>順運動学</b>は「関節の角度 → 手の位置」で、足し算と回転だけで一発で計算できます。<b>逆運動学（IK）</b>はその逆の「手の目標 → 関節の角度」で、Franka は関節が 7 本あり答えが無数にあるので、一発では解けません。そこで<b>今の姿勢から、目標に向かって少しずつ近づける</b>方法を使いました。これを「差分 IK」と呼びます。</p>
+
+  <h3>4-2. 1 回の計算でやっていること</h3>
+  <div class="sub"><div class="dot">1</div><div>
+    <p><b>ずれを測る</b>：目標と今の手の、位置のずれ（3 個）と向きのずれ（3 個）を並べて、6 個の数字 <code>e</code> にする。向きのずれは <code>q_目標 · q_今⁻¹</code> を「回転軸 × 回転角」（axis-angle）に直したもの。</p>
+  </div></div>
+  <div class="sub"><div class="dot">2</div><div>
+    <p><b>ヤコビアン J を使う</b>：J は 6×7 の表で、「関節 i を少し回すと、手がどれだけ・どの向きに動くか」が並んでいる。Newton が毎ステップ計算してくれる（<code>body_link_jacobian_w</code>）。ロボットの根元から見た向きに直して使う。</p>
+  </div></div>
+  <div class="sub"><div class="dot">3</div><div>
+    <p><b>関節をどれだけ回すか Δq を解く</b>（DLS：減衰付き最小二乗法）</p>
+    <div class="callout c-info" style="font-size:17px;text-align:center"><code>Δq = Jᵀ ( J Jᵀ + λ² I )⁻¹ e</code>　　λ = 0.01</div>
+    <p>λ²I がないと、腕が伸びきった姿勢などで J J<sup>ᵀ</sup> の逆行列が爆発して、関節が急に大きく回ってしまう。λ を足すと、その代わりに少しだけ目標に届かなくなる（誤差を許す）。<b>「無理な姿勢でも暴れにくい」</b>のはこのため。</p>
+  </div></div>
+  <div class="sub"><div class="dot">4</div><div>
+    <p><b>関節の限界をよける</b>（<code>joint_limit_avoidance_gain=1.0</code>）：関節が限界の 0.3 rad 手前に入ると、真ん中へ戻す小さな動きを足す。この動きは「手の位置を変えない方向」（J の<b>零空間</b>）だけに入れるので、手の位置はずれない。7 本の関節で 6 個の目標を追うので、1 本ぶんの余裕がある。それを使って逃げている。</p>
+  </div></div>
+  <div class="sub"><div class="dot">5</div><div>
+    <p><b>関節の目標</b> <code>q_目標 = q_今 ＋ Δq</code> を腕に渡す。腕の各関節は PD 制御（ばねとダンパー）で、その角度へ向かう。これを MJWarp が物理として計算する。</p>
+  </div></div>
+
+  <figure>
+    <svg viewBox="0 0 900 170" role="img" aria-label="時間の流れ">
+      <text x="10" y="30" class="t t-bold">時間の流れ</text>
+      <line x1="60" y1="80" x2="880" y2="80" class="s-muted" stroke-width="1.5"/>
+      <g class="t t-s">
+        <rect x="60" y="55" width="200" height="50" class="f-accent-soft s-accent"/><text x="160" y="76" class="t t-s t-c">1 ステップ ＝ 1/30 秒</text><text x="160" y="94" class="t t-s t-c">台本 → 手の目標</text>
+        <rect x="260" y="55" width="200" height="50" class="f-accent-soft s-accent"/><text x="360" y="85" class="t t-s t-c">次のステップ</text>
+        <rect x="460" y="55" width="200" height="50" class="f-accent-soft s-accent"/><text x="560" y="85" class="t t-s t-c">…</text>
+      </g>
+      <g>
+        <line x1="110" y1="105" x2="110" y2="125" class="s-ok" stroke-width="2"/><line x1="160" y1="105" x2="160" y2="125" class="s-ok" stroke-width="2"/><line x1="210" y1="105" x2="210" y2="125" class="s-ok" stroke-width="2"/><line x1="260" y1="105" x2="260" y2="125" class="s-ok" stroke-width="2"/>
+        <text x="60" y="145" class="t t-s">物理は 1/120 秒きざみ（1 ステップに 4 回）。腕（MJWarp）と砂（MPM）は、その中をさらに細かく分けて計算する</text>
+        <text x="60" y="163" class="t t-s t-m">IK（④）は、ステップのたびに「今の姿勢」から解き直すので、少しずつ目標に追いつく</text>
+      </g>
+    </svg>
+    <figcaption>図4-1　台本も IK も、1/30 秒ごとに計算し直している。1 回で目標に届かなくても、次のステップでまた近づく。</figcaption>
+  </figure>
+
+  <h3>4-3. 追いつけているかの確認</h3>
+  <p><code>scoop_agent.py</code> は 1 秒ごとに「<b>手のずれ</b>」（手の目標と、実際の手の位置の距離）を表示します。最終版では、ほぼずっと 0.1〜0.6 cm でした。すくう途中で 2〜3 cm になるのは、砂の抵抗と、急な傾きの変化のためです。</p>
+</section>
+
+<!-- ================= 5 ================= -->
+<section class="step" id="s5">
+  <h2><span class="num">5</span>試行錯誤の記録</h2>
+  <div class="step-meta">画面なしで流し、数字（手のずれ・カップの傾き・指の中のずれ・カップ内の粒の数）を見ながら直した</div>
+  <div class="tablewrap"><table>
+    <tr><th>#</th><th>起きたこと</th><th>原因</th><th>直し方</th></tr>
+    <tr><td>1</td><td>起動時に <code>mass and inertia of moving bodies must be larger than mjMINVAL</code></td><td>桶の箱の当たり判定を「切る」と、MuJoCo がその部品を省き、桶の重さが 0 になる</td><td>切らずに、箱を<b>机の下 50 cm へ移す</b></td></tr>
+    <tr><td>2</td><td>傾けると手のずれが 15 cm に。カップは砂に届かない</td><td>始まりの場面で、桶がロボットの根元に近すぎた（x=0.21 m）。腕が縮こまって、低い所に手が届かない</td><td>「桶が x=0.5, y=−0.18 付近にある場面」だけから選ぶ</td></tr>
+    <tr><td>3</td><td>口を「奥 → 手前」に倒すと、カップが手の中で 50° ずれた</td><td>手首の関節が限界に当たり、IK が向きを合わせきれない</td><td>倒す向きを<b>掴み方から自動で決める</b>（2-3）。関節の限界よけも足した（4-2 の 4）</td></tr>
+    <tr><td>4</td><td>差しこむと、カップが<b>指のあいだで回って</b>落ちる（ずれ 90〜180°）</td><td>2 本の指でつまむと、つまんだ線を軸に振り子のように回る。MuJoCo の初期設定（condim=3）では、ねじれの摩擦を計算しない</td><td>指とカップを condim=4 にして、ねじれの摩擦を足した。0.1 で 441 粒すくえたが、場面や回によって 0〜441 粒とばらついた</td></tr>
+    <tr><td>5</td><td>（4 の続き）安定しない</td><td>つまむ力の物理で保持し続けるのは、今日の時間では難しい</td><td>カップを <b>kinematic</b>（物理で動かない物体）にして、<b>毎ステップ手の位置へ置き直す</b>。8 つの場面すべてで 410〜615 粒すくえた</td></tr>
+    <tr><td>6</td><td>画面で見ると、カップが桶の底・机・壁を突き抜けていた</td><td>5 の結果、カップは何にもぶつからない。最初の台本は、起こすときに底が机の下 3 cm まで沈み、倒すと胴が壁を通り抜けていた</td><td><code>check_script.py</code> で突き抜けない台本だけを選び、砂を 0.85 に増やした（2-6）。すくえる量は 約 575 → 約 290 粒に減った</td></tr>
+  </table></div>
+  <div class="callout c-info"><strong>見ていた数字</strong>「手のずれ」（IK が追いつけているか）、「カップの傾き」（台本どおりに傾いたか）、「指の中のずれ」（掴み方が変わっていないか）、「カップ内の粒の数」（すくえたか）。画面を見なくても、どこで失敗したかがわかる。8 つの場面を同時に流して比べた（<code>--num_envs 8</code> 相当）。</div>
+</section>
+
+<!-- ================= 6 ================= -->
+<section class="step" id="s6">
+  <h2><span class="num">6</span>結果と限界</h2>
+  <div class="grid2">
+    <div class="callout c-ok"><strong>結果</strong>画面なしで 2 回流して、293 粒と 288 粒（桶の砂 4761 粒の約 6 %）を 20 cm 持ち上げた。カップは桶の壁・底や机を突き抜けない。</div>
+    <div class="callout c-warn"><strong>計算していないこと</strong>カップを手にくっつけたので、<b>指でつまむ力の物理は計算していない</b>。砂とカップのやり取り（MPM の連成）は計算している。記事ではこの簡略化を書く。</div>
+  </div>
+  <h3>突き抜けを直したら、すくえる量が減った</h3>
+  <div class="tablewrap"><table>
+    <tr><th></th><th>最初の台本</th><th>今の台本</th></tr>
+    <tr><td>すくえた量</td><td>約 575 粒（3703 粒の 15.5 %）</td><td>約 290 粒（4761 粒の 6 %）</td></tr>
+    <tr><td>突き抜け</td><td>あり（底が机の下、胴が壁の中）</td><td>なし</td></tr>
+    <tr><td>カップを起こす場所</td><td>砂の真ん中（底が桶の底を突き抜けながら回る）</td><td>壁ぎわ（底が桶の内側に収まるように回る）</td></tr>
+  </table></div>
+  <p>最初の台本は、カップを<b>砂に深く沈めたまま</b>起こしていました。起こすあいだも砂が口から入ってくるので、多くすくえていました。ただし、その動きはカップの底が桶の底を突き抜けないとできません。12 cm のカップを 14 cm の桶の中で回すには、もともと場所が足りないのです。現実のロボットでも同じ制約になります。</p>
+  <ul>
+    <li>結果は計算のたびに少しぶれる（同じ設定で 288〜307 粒）。GPU の計算順のちがいのため。</li>
+    <li>指は砂に当たらない設定なので、砂の中に指が入って見えることがある（公式 Pour と同じ）。</li>
+    <li>もっと多くすくうには、浅くて口の広い器（スプーンやスコップの形）にするのがいちばん効く。ただし USD の形を作り直す必要がある。</li>
+  </ul>
+</section>
+
+<!-- ================= 7 ================= -->
+<section class="step" id="s7">
+  <h2><span class="num">7</span>調整のしかた</h2>
+  <div class="tablewrap"><table>
+    <tr><th>変えたいこと</th><th>どこ</th><th>メモ</th></tr>
+    <tr><td>すくい方（深さ・押す距離・角度・速さ）</td><td><code>scoop_agent.py</code> の <code>SCRIPT</code></td><td>変えたら必ず <code>python3 check_script.py</code> で突き抜けを確かめる。速くするなら「秒数」を減らす</td></tr>
+    <tr><td>砂の量</td><td><code>scoop_env_cfg.py</code> の <code>SAND_FILL_LEVEL</code></td><td>0.85 で表面が底から約 5 cm。変えたら <code>check_script.py</code> の <code>SAND_TOP</code> も合わせる。1.0 だとあふれる</td></tr>
+    <tr><td>砂の材質（ステップ 8）</td><td>公式 <code>pour_env_cfg.py</code> の <code>MPMParticleMaterialCfg</code>（friction など）</td><td>継承した設定の <code>__post_init__</code> で <code>self.scene.media.spawn.material</code> を書きかえる</td></tr>
+    <tr><td>始まりの場面</td><td><code>scoop_env.py</code> の <code>START_ROW</code></td><td>None なら自動で選ぶ（今は 11904 番になる）。場面を変えると掴み方が変わるので、すくえる量も変わる</td></tr>
+    <tr><td>IK の効き方</td><td><code>scoop_env_cfg.py</code> の <code>DifferentialIKControllerCfg</code></td><td><code>ik_params={"lambda_val": 0.05}</code> で、より暴れにくく（ただし追いつきが遅く）なる</td></tr>
+  </table></div>
+  <div class="code"><pre>cd ~/work/IsaacLab
+uv run python ~/work/isaaclab-newton-franka-scoop/scoop_agent.py --num_envs 1 --viz newton_gl
+# 画面なしで数字だけ: --viz none --max_steps 700
+# 台本の突き抜けチェック（Isaac Lab 不要）: python3 check_script.py</pre></div>
+</section>
+
+<footer>2026-12-01 作成。数値は IsaacLab v3.0.0（Newton / MJWarp / Implicit MPM）で実測したもの。</footer>
+</main>
+</div>
+
+<script>
+(function(){
+  document.querySelectorAll('.code').forEach(function(box){
+    var b=document.createElement('button'); b.type='button'; b.textContent='コピー';
+    b.addEventListener('click',function(){
+      var txt=box.querySelector('pre').innerText;
+      (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){b.textContent='コピーしました';setTimeout(function(){b.textContent='コピー'},1400)}).catch(function(){b.textContent='選択してコピーしてください'});
+    });
+    box.appendChild(b);
+  });
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('scoop-theme'); if(t) root.dataset.theme=t;}catch(e){}
+  document.getElementById('themeBtn').addEventListener('click',function(){
+    var dark = root.dataset.theme ? root.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
+    try{localStorage.setItem('scoop-theme',root.dataset.theme)}catch(e){}
+  });
+})();
+</script>
+</body>
+</html>

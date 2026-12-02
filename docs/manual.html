@@ -247,7 +247,7 @@ footer{color:var(--muted);font-size:13px;margin-top:30px}
       <text x="60" y="150" class="t mono">└─ isaaclab-newton-franka-scoop/</text>
       <rect x="470" y="15" width="410" height="160" rx="10" class="f-ok-soft s-ok"/>
       <text x="490" y="42" class="t t-bold">自分のリポジトリに置くもの</text>
-      <text x="490" y="70" class="t t-s">・PLAN.md / docs/manual.html（この手順書）</text>
+      <text x="490" y="70" class="t t-s">・docs/manual.html（この手順書）</text>
       <text x="490" y="94" class="t t-s">・scoop_agent.py（ステップ 6 で作るスクリプト）</text>
       <text x="490" y="118" class="t t-s">・notes.md（詰まった所・コマンド・数値のメモ）</text>
       <text x="490" y="142" class="t t-s">・media/（動画・GIF・スクショ）</text>
@@ -365,6 +365,7 @@ usage: isaaclab [-h] {<span class="t-y">train</span>,<span class="t-y">play</spa
 | Isaac-Cartpole-Direct       | ... | physx, newton_mjwarp, ... |
 | <span class="t-hl">IsaacContrib-Franka-Pour</span>    | ... | ...                       |</pre></div>
     <p><code>IsaacContrib-Franka-Pour</code> が出なければ、タスク名が版で違う可能性がある。<code>grep -i franka</code> で探し直す。</p>
+    <div class="callout c-warn"><strong>止まって見えても待つ（実測 約 4 分）</strong><code>--show_presets</code> は全タスクの設定を 1 つずつ読むので、一覧が出るまで時間がかかる（v3.0.0 で約 3 分 50 秒）。その間に出る <code>[INFO]: Parsing configuration from: ...cartpole_showcase...</code> の行は、「cartpole」を含むので grep に引っかかって大量に表示されるが、エラーではない。最後の <code>FutureWarning</code>（<code>diffik_abs</code> は非推奨）も別タスクの警告なので無視してよい。急ぐときは絞り込むと約 2 秒で出る：<code>uv run isaaclab list_envs --show_presets --keyword Franka-Pour</code></div>
   </div></div>
 
   <div class="sub"><div class="dot">2</div><div>
@@ -471,8 +472,10 @@ usage: isaaclab [-h] {<span class="t-y">train</span>,<span class="t-y">play</spa
   <div class="step-meta"><span class="badge b-time">0:45–1:30</span>　目的は「改造に必要な 5 か所」を見つけること。学習（train）はしない</div>
 
   <div class="sub"><div class="dot">1</div><div>
-    <p>シーンを表示する。何もしない方策で 1 環境だけ出す。<span class="badge b-check">要確認</span>（Pour で zero_agent が使えるかはドキュメントに無い）</p>
+    <p>シーンを表示する。何もしない方策で 1 環境だけ出す。（v3.0.0 で動くことを確認済み）</p>
     <div class="code"><pre>uv run isaaclab zero_agent --task IsaacContrib-Franka-Pour --num_envs 1 --viz newton_gl</pre></div>
+    <div class="callout c-warn"><strong>砂が見えない → 「Show Particles」をオンにする</strong>newton_gl のビューアは、初期設定では粒を描かない（<code>NewtonGLVisualizerCfg.show_particles = False</code>）。Pour の設定が粒の表示をオンにするのは <code>play</code>（学習済み方策の再生）のときだけで、<code>zero_agent</code> や <code>train</code> では使われない。ビューアの左パネル「Newton Viewer」→「Visualization」→「<b>Show Particles</b>」にチェックを入れると表示される。または viser（初期設定で粒が表示される）で開く：<code>uv run --extra viser isaaclab zero_agent --task IsaacContrib-Franka-Pour --num_envs 1 --viz viser</code></div>
+    <div class="callout c-info"><strong>腕が動かない・カップと桶の位置が数秒ごとに変わるのは正常</strong>腕への指令は「今の関節角からの差分」（<code>EMARelativeJointPositionActionCfg</code>）なので、zero_agent の 0 は「その場で止まれ」になる。エピソードが終わるたびにリセットされ、リセット用データ（20,000 通り：近づく途中・掴んだところ・持ち上げたところ・傾けたところ…）から次の場面が選ばれるので、そのたびにコップと桶の位置が変わる。エピソードはシミュレーション内で 12 秒だが、砂をこぼしすぎる（<code>spill</code>）、粒が範囲の外に出る、などで早めに終わることもある。</div>
     <p>動かなければ、学習を数回だけ回して表示する（公式の学習コマンドを短くしたもの）。初回はリセット用のデータ（20,000 行）を自動でダウンロードする。</p>
     <div class="code"><pre>uv run isaaclab train --rl_library rsl_rl --task IsaacContrib-Franka-Pour \
   --num_envs 16 --max_iterations 5 --viz newton_gl</pre></div>
@@ -522,10 +525,11 @@ grep -rln "Franka-Pour" source/
 
 # 改造で触る設定がどこにあるか
 grep -rn -E "MPMObjectCfg|MPMGridCfg|MPMParticleMaterialCfg|CouplerProxyCfg|MPMSolverCfg|source_fill_level|num_substeps" \
-  source/isaaclab_contrib | head -40
+  source/isaaclab_tasks/isaaclab_tasks/contrib/franka_pour | head -40
 
 # zero_agent の本体（ステップ 6 でコピーして改造する）
 grep -rln "zero_agent" source/ scripts/ | head</pre></div>
+    <div class="callout c-info"><strong>v3.0.0 で確かめた場所</strong>Pour の設定は <code>source/isaaclab_contrib</code> ではなく <code>source/isaaclab_tasks/isaaclab_tasks/contrib/franka_pour/pour_env_cfg.py</code> にまとまっている（<code>isaaclab_contrib</code> には連成の仕組みそのものだけがある）。<code>scripts/environments/zero_agent.py</code> は 27 行の入口だけで、ループの本体は <code>source/isaaclab_rl/isaaclab_rl/entrypoints/simple_agents.py</code>（<code>env.step(action_policy())</code> の行）。ステップ 6 ではこちらをコピーする。</div>
   </div></div>
 
   <div class="sub"><div class="dot">3</div><div>
@@ -556,7 +560,7 @@ grep -rln "zero_agent" source/ scripts/ | head</pre></div>
       </svg>
       <figcaption>図5-2　コードの読み方。登録から設定クラスにたどり、5 か所だけ拾う。全部を理解しようとしない。</figcaption>
     </figure>
-    <div class="callout c-info"><strong>行動空間（④）がいちばん大事</strong>ステップ 6 で腕を台本どおりに動かすとき、何を渡せば腕が動くかがここで決まる。<code>print(env.action_space)</code> の出力も notes.md に貼っておく。</div>
+    <div class="callout c-info"><strong>行動空間（④）がいちばん大事</strong>ステップ 6 で腕を台本どおりに動かすとき、何を渡せば腕が動くかがここで決まる。行動空間は zero_agent が起動時に <code>[INFO]: Gym action space: ...</code> として表示するので、その行を notes.md に貼っておく（画面なし・1 ステップだけなら <code>uv run isaaclab zero_agent --task IsaacContrib-Franka-Pour --num_envs 1 --viz none --max_steps 1</code>。v3.0.0 では <code>Box(-inf, inf, (1, 8), float32)</code>）。</div>
   </div></div>
   <label class="check"><input type="checkbox" data-k="s5">5 か所を notes.md に書いた（特に行動空間）</label>
 </section>
@@ -719,6 +723,7 @@ def make_action(env, t):
 uv run python ~/work/isaaclab-newton-franka-scoop/scoop_agent.py \
   --task IsaacContrib-Franka-Pour --num_envs 1 --viz newton_gl</pre></div>
     <p><span class="badge b-check">要確認</span> コピー元のスクリプトの引数の受け取り方によって、起動の書き方は変わる。</p>
+    <p>砂を見るには、ステップ 5 と同じくビューアで「Show Particles」をオンにする（または <code>--viz viser</code>）。</p>
   </div></div>
 
   <h3>うまくいかないときは、この順で単純にする</h3>
